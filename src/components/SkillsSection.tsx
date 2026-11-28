@@ -23,11 +23,13 @@ const skills = [
 
 /**
  * Track the real rendered size of the section, so the SVG line always fits the content.
- * `h` is where the line should stop: the top edge of the last card, so it ends tucked under it.
+ * `top` is where the line starts: the bottom edge of the orange underline under "Skills".
+ * `h` is where it stops: the top edge of the last card, so it ends tucked under it.
+ * (offsetTop is used, not getBoundingClientRect, so the entrance animations don't skew it.)
  */
 function useSize<T extends HTMLElement>() {
     const ref = useRef<T>(null);
-    const [size, setSize] = useState({ w: 0, h: 0 });
+    const [size, setSize] = useState({ w: 0, h: 0, top: 0 });
     useLayoutEffect(() => {
         const el = ref.current;
         if (!el) return;
@@ -35,7 +37,10 @@ function useSize<T extends HTMLElement>() {
             const list = el.querySelector<HTMLElement>("[data-skill-list]");
             const last = list?.lastElementChild as HTMLElement | null;
             const end = list && last ? list.offsetTop + last.offsetTop + 1 : el.offsetHeight;
-            setSize({ w: el.offsetWidth, h: end });
+            const bar = el.querySelector<HTMLElement>("[data-skill-start]");
+            const barParent = bar?.offsetParent as HTMLElement | null;
+            const top = bar && barParent ? barParent.offsetTop + bar.offsetTop + bar.offsetHeight : 0;
+            setSize({ w: el.offsetWidth, h: end, top });
         };
         update();
         const ro = new ResizeObserver(update);
@@ -60,7 +65,8 @@ function curvyPath(w: number, h: number, bends: number) {
 }
 
 export default function SkillsSection() {
-    const [containerRef, { w, h }] = useSize<HTMLDivElement>();
+    const [containerRef, { w, h, top }] = useSize<HTMLDivElement>();
+    const lineH = Math.max(0, h - top);
 
     // Draw the line as the section scrolls through the middle of the screen,
     // so it's fully drawn by the time the last card is in view.
@@ -71,17 +77,18 @@ export default function SkillsSection() {
     const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
     // Same curvy centre line on every screen size; it's re-measured whenever the layout changes.
-    const d = w && h ? curvyPath(w, h, skills.length) : "";
+    const d = w && lineH ? curvyPath(w, lineH, skills.length) : "";
 
     return (
         <section className="bg-[#0a0a0a] relative overflow-hidden text-white py-16 md:py-24" id="skills">
             <div ref={containerRef} className="w-full max-w-[600px] mx-auto relative px-4 sm:px-0">
                 {d && (
                     <svg
-                        className="absolute top-0 left-0 pointer-events-none z-0"
+                        className="absolute left-0 pointer-events-none z-0"
+                        style={{ top }}
                         width={w}
-                        height={h}
-                        viewBox={`0 0 ${w} ${h}`}
+                        height={lineH}
+                        viewBox={`0 0 ${w} ${lineH}`}
                         aria-hidden
                     >
                         {/* faint full track, with the bright line drawing over it on scroll */}
@@ -95,7 +102,7 @@ export default function SkillsSection() {
                             style={{ pathLength }}
                         />
                         <defs>
-                            <linearGradient id="skills-line" x1="0" y1="0" x2="0" y2={h} gradientUnits="userSpaceOnUse">
+                            <linearGradient id="skills-line" x1="0" y1="0" x2="0" y2={lineH} gradientUnits="userSpaceOnUse">
                                 <stop offset="0%" stopColor="#fbbf24" />
                                 <stop offset="100%" stopColor="#f97316" />
                             </linearGradient>
@@ -111,7 +118,7 @@ export default function SkillsSection() {
                     className="relative z-10 mb-16 md:mb-20 text-center"
                 >
                     <h2 className="inline-block bg-[#0a0a0a] px-3 text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">Skills</h2>
-                    <div className="w-20 h-1 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full mx-auto" />
+                    <div data-skill-start className="w-20 h-1 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full mx-auto" />
                 </motion.div>
 
                 {/* gap leaves room for the curve to show between cards, on phones too */}

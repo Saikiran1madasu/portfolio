@@ -28,26 +28,10 @@ const FadeInWrapper = ({ children }) => (
     </motion.div>
 );
 
-// The intro animation plays once per browser visit, not every time you come back from a project page.
-const PRELOADER_KEY = 'preloaderSeen';
-function preloaderAlreadySeen() {
-    try {
-        return sessionStorage.getItem(PRELOADER_KEY) === '1';
-    } catch {
-        return false;
-    }
-}
-
 function HomePage() {
-    const [loading, setLoading] = useState(() => !preloaderAlreadySeen());
-    const finishLoading = useCallback(() => {
-        try {
-            sessionStorage.setItem(PRELOADER_KEY, '1');
-        } catch {
-            /* storage blocked: the intro just plays again next time */
-        }
-        setLoading(false);
-    }, []);
+    // The preloader plays every time the home page loads, until it's ready (original behaviour).
+    const [loading, setLoading] = useState(true);
+    const finishLoading = useCallback(() => setLoading(false), []);
 
     useLayoutEffect(() => {
         if ('scrollRestoration' in window.history) {
