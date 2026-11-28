@@ -71,19 +71,37 @@ export default function ProjectsSection() {
                         </h2>
 
                         {/* Company work can't be shown here (office policy), so say so up front */}
-                        <motion.p
-                            initial={{ opacity: 0, y: 12 }}
+                        <motion.div
+                            initial={{ opacity: 0, y: 16 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ duration: 0.6, delay: 0.2 }}
-                            className="mx-auto mt-8 inline-flex max-w-2xl items-start gap-3 rounded-2xl border border-orange-500/20 bg-orange-500/[0.05] px-5 py-4 text-left text-sm leading-relaxed text-white/65 md:text-base"
+                            transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+                            className="group mx-auto mt-10 max-w-3xl rounded-[32px] bg-gradient-to-b from-white/15 to-white/5 p-1.5 text-left shadow-2xl backdrop-blur-xl"
                         >
-                            <Lock className="mt-0.5 size-4 shrink-0 text-orange-400" aria-hidden />
-                            <span>
-                                My company projects are live products, but under my company&apos;s policy I can&apos;t
-                                showcase them here. I&apos;m happy to walk you through my role and process in an interview.
-                            </span>
-                        </motion.p>
+                            {/* Same double-glass look as the stat cards */}
+                            <div className="relative flex flex-col gap-5 overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-tr from-[#2b1a10] via-[#151210] to-[#0d0d0d] p-6 sm:flex-row sm:items-center md:p-7">
+                                <div className="pointer-events-none absolute -left-10 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-[60px] transition-opacity duration-500 group-hover:opacity-80" />
+                                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl border border-orange-400/30 bg-gradient-to-br from-orange-400/25 to-orange-600/5">
+                                    <Lock className="size-6 text-orange-300" aria-hidden />
+                                </div>
+                                <div className="relative flex-1">
+                                    <span className="mb-2 inline-block rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-orange-300">
+                                        Under NDA
+                                    </span>
+                                    <p className="text-sm leading-relaxed text-white/70 md:text-base">
+                                        My company projects are <span className="text-white">live products</span>, but under my
+                                        company&apos;s policy I can&apos;t showcase them here. I&apos;m happy to walk you through
+                                        my role and process in an interview.
+                                    </p>
+                                </div>
+                                <a
+                                    href="mailto:saikiran123.madasu@gmail.com"
+                                    className="relative shrink-0 self-start rounded-full bg-gradient-to-r from-amber-300 to-orange-500 px-5 py-3 text-sm font-semibold text-black transition-transform duration-200 hover:-translate-y-0.5 sm:self-center"
+                                >
+                                    Let&apos;s talk →
+                                </a>
+                            </div>
+                        </motion.div>
                     </div>
                 </div>
 
