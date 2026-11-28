@@ -32,11 +32,9 @@ jobs:
       - name: Read the hidden counter
         working-directory: stats
         run: |
-          # /get reads the total without adding a view. A counter nobody has hit yet
-          # answers 404, which means 0 views (so the first count is 0, never -1).
-          CODE=$(curl -s -o count.json -w "%{http_code}" "https://abacus.jasoncameron.dev/get/saikiran1madasu-github-io/portfolio")
-          if [ "$CODE" = "404" ]; then VIEWS=0; else test "$CODE" = "200"; VIEWS=$(jq -r '.value' count.json); fi
-          rm -f count.json
+          # Same as the profile workflow: read the hidden komarev counter (reading it here
+          # does not add a view; a new counter reads 0, never -1)
+          VIEWS=$(curl -fsSL "https://komarev.com/ghpvc/?username=Saikiran1madasu-portfolio" | grep -oE '>[0-9][0-9,]*<' | tail -1 | tr -d '>,<')
           case "$VIEWS" in ''|*[!0-9]*) echo "Could not read the counter"; exit 1;; esac
           PREV=$(tail -1 views.csv | cut -d, -f2); case "$PREV" in ''|*[!0-9]*) PREV=0;; esac
           NEW=$((VIEWS - PREV)); [ "$NEW" -lt 0 ] && NEW=0
