@@ -20,6 +20,7 @@ export function GooeyText({
 }: GooeyTextProps) {
     const text1Ref = React.useRef<HTMLSpanElement>(null);
     const text2Ref = React.useRef<HTMLSpanElement>(null);
+    const containerRef = React.useRef<HTMLDivElement>(null);
 
     React.useEffect(() => {
         let textIndex = texts.length - 1;
@@ -61,7 +62,8 @@ export function GooeyText({
             setMorph(fraction);
         };
 
-        let animationFrameId: number;
+        let animationFrameId = 0;
+        let running = false;
 
         function animate() {
             animationFrameId = requestAnimationFrame(animate);
@@ -86,15 +88,37 @@ export function GooeyText({
             }
         }
 
-        animate();
+        // The per-frame blur is expensive, so only run the loop while the text is on screen.
+        // On resume the clock is reset, so it carries on from where it paused instead of jumping.
+        const start = () => {
+            if (running) return;
+            running = true;
+            time = new Date();
+            animate();
+        };
+        const stop = () => {
+            running = false;
+            cancelAnimationFrame(animationFrameId);
+        };
+
+        // The wrapper can be 0px tall (its text is absolutely positioned), so watch its parent's box.
+        const el = containerRef.current?.parentElement ?? containerRef.current;
+        let observer: IntersectionObserver | undefined;
+        if (el && typeof IntersectionObserver !== "undefined") {
+            observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()));
+            observer.observe(el);
+        } else {
+            start();
+        }
 
         return () => {
-            cancelAnimationFrame(animationFrameId);
+            observer?.disconnect();
+            stop();
         };
     }, [texts, morphTime, cooldownTime]);
 
     return (
-        <div className={cn("relative", className)}>
+        <div ref={containerRef} className={cn("relative", className)}>
             <svg className="absolute h-0 w-0" aria-hidden="true" focusable="false">
                 <defs>
                     <filter id="threshold">

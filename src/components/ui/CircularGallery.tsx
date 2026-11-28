@@ -323,6 +323,15 @@ class App {
         this.onResize();
         this.createGeometry();
         this.createMedias(items, bend, textColor, borderRadius, font);
+        // Only draw while the gallery is on screen. Scroll/drag input is still tracked
+        // off-screen, so it looks exactly the same when you come back to it.
+        this.visible = true;
+        if (typeof IntersectionObserver !== 'undefined') {
+            this.visibilityObserver = new IntersectionObserver(([entry]) => {
+                this.visible = entry.isIntersecting;
+            });
+            this.visibilityObserver.observe(this.container);
+        }
         this.update();
         this.addEventListeners();
     }
@@ -473,10 +482,12 @@ class App {
     update() {
         this.scroll.current = lerp(this.scroll.current, this.scroll.target, this.scroll.ease);
         const direction = this.scroll.current > this.scroll.last ? 'right' : 'left';
-        if (this.medias) {
-            this.medias.forEach(media => media.update(this.scroll, direction));
+        if (this.visible) {
+            if (this.medias) {
+                this.medias.forEach(media => media.update(this.scroll, direction));
+            }
+            this.renderer.render({ scene: this.scene, camera: this.camera });
         }
-        this.renderer.render({ scene: this.scene, camera: this.camera });
         this.scroll.last = this.scroll.current;
         this.raf = window.requestAnimationFrame(this.update.bind(this));
     }
@@ -498,6 +509,7 @@ class App {
     }
     destroy() {
         window.cancelAnimationFrame(this.raf);
+        if (this.visibilityObserver) this.visibilityObserver.disconnect();
         window.removeEventListener('resize', this.boundOnResize);
         window.removeEventListener('mousewheel', this.boundOnWheel);
         window.removeEventListener('wheel', this.boundOnWheel);

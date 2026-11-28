@@ -30,12 +30,12 @@ const certifications = [
         titleClassName: "text-green-500",
     },
     {
-        icon: <Brain className="size-4 text-purple-300" />,
+        icon: <Brain className="size-4 text-teal-300" />,
         title: "Augmenting Design Thinking with Human-Computer Interaction",
         description: "NPTEL (SWAYAM)",
         date: "Online Course",
-        iconClassName: "text-purple-500",
-        titleClassName: "text-purple-500",
+        iconClassName: "text-teal-500",
+        titleClassName: "text-teal-500",
     },
     {
         icon: <Users className="size-4 text-pink-300" />,
@@ -98,7 +98,7 @@ export default function CertificationsSection() {
 
             {/* Decorative background blur */}
             <div className="absolute top-[20%] right-[10%] w-[300px] h-[300px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-[20%] left-[10%] w-[300px] h-[300px] bg-purple-900/10 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute bottom-[20%] left-[10%] w-[300px] h-[300px] bg-orange-900/10 rounded-full blur-[100px] pointer-events-none" />
 
         </section>
     );

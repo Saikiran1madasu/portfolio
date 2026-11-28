@@ -1,8 +1,8 @@
-import imgEdguru from '../assets/projectdetail/Edugure.webp';
-import imgRummy from '../assets/projectdetail/Rummy.webp';
-import imgStream from '../assets/projectdetail/Stream-ARA.webp';
-import imgWeather from '../assets/projectdetail/weather.webp';
-import imgAI from '../assets/projectdetail/AI.webp';
+import imgEdguru from '../assets/casestudy/edguru-cover.webp';
+import imgRummy from '../assets/casestudy/rummy-cover.webp';
+import imgStream from '../assets/casestudy/stream-cover.webp';
+import imgWeather from '../assets/casestudy/weather-cover.webp';
+import imgAI from '../assets/casestudy/ai-cover.webp';
 
 export interface ProjectData {
     slug: string;

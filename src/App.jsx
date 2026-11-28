@@ -1,5 +1,5 @@
 import { ReactLenis } from 'lenis/react';
-import React, { useState, Suspense, lazy, useLayoutEffect } from 'react';
+import React, { useState, useCallback, Suspense, lazy, useLayoutEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Preloader from './Preloader';
@@ -28,8 +28,26 @@ const FadeInWrapper = ({ children }) => (
     </motion.div>
 );
 
+// The intro animation plays once per browser visit, not every time you come back from a project page.
+const PRELOADER_KEY = 'preloaderSeen';
+function preloaderAlreadySeen() {
+    try {
+        return sessionStorage.getItem(PRELOADER_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
 function HomePage() {
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => !preloaderAlreadySeen());
+    const finishLoading = useCallback(() => {
+        try {
+            sessionStorage.setItem(PRELOADER_KEY, '1');
+        } catch {
+            /* storage blocked: the intro just plays again next time */
+        }
+        setLoading(false);
+    }, []);
 
     useLayoutEffect(() => {
         if ('scrollRestoration' in window.history) {
@@ -42,7 +60,7 @@ function HomePage() {
         <div className="app-container">
             <AnimatePresence mode="wait">
                 {loading ? (
-                    <Preloader key="preloader" finishLoading={() => setLoading(false)} />
+                    <Preloader key="preloader" finishLoading={finishLoading} />
                 ) : (
                     <motion.div
                         key="home"
@@ -58,8 +76,9 @@ function HomePage() {
                         <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
                             <FadeInWrapper><AboutSection2 /></FadeInWrapper>
                             <FadeInWrapper><SkillsSection /></FadeInWrapper>
-                            <FadeInWrapper><ProjectsSection /></FadeInWrapper>
+                            {/* Case studies first: they're the strongest evidence of the work */}
                             <FadeInWrapper><PersonalProjectsSection /></FadeInWrapper>
+                            <FadeInWrapper><ProjectsSection /></FadeInWrapper>
                             <FadeInWrapper><CertificationsSection /></FadeInWrapper>
                             <FadeInWrapper><TextSection /></FadeInWrapper>
                             <FadeInWrapper><Footer /></FadeInWrapper>
@@ -75,8 +94,9 @@ function HomePage() {
 function App() {
     const location = useLocation();
 
+    // lerp 0.1: still smooth, but follows the wheel without the trailing "lag" that 0.05 caused
     return (
-        <ReactLenis root options={{ lerp: 0.05, duration: 1.5, smoothWheel: true }}>
+        <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }}>
             <AnimatePresence mode="wait">
                 <Routes location={location} key={location.pathname}>
                     <Route path="/" element={<HomePage />} />

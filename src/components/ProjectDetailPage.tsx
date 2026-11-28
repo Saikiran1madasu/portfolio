@@ -9,6 +9,7 @@ import projectsData from '../data/projectsData';
 import DecryptedText from './ui/DecryptedText';
 import Footer from './Footer';
 import FloatingDock from './FloatingDock';
+import CaseStudy from './CaseStudy';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -234,7 +235,7 @@ export default function ProjectDetailPage() {
                 className="relative min-h-screen flex flex-col items-center justify-center px-4 pt-20 overflow-hidden"
             >
                 {/* Gradient background overlays */}
-                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/[0.03] via-transparent to-rose-500/[0.03] blur-3xl pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/[0.03] via-transparent to-rose-500/[0.03] blur-3xl pointer-events-none" />
 
                 {/* Subtle ambient glow */}
                 <motion.div
@@ -372,30 +373,17 @@ export default function ProjectDetailPage() {
                         className="relative rounded-2xl overflow-hidden border border-white/[0.06]"
                         style={{ boxShadow: `0 0 100px ${project.color}08, 0 25px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.03)` }}
                     >
-                        <div className="flex items-center gap-2 px-5 py-3.5 bg-white/[0.02] border-b border-white/[0.04]">
-                            <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-                                <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
-                                <div className="w-3 h-3 rounded-full bg-[#28c840]" />
-                            </div>
-                            <div className="flex-1 flex justify-center">
-                                <div className="px-4 py-1 rounded-md bg-white/[0.03] border border-white/[0.04]">
-                                    <span className="text-[11px] text-white/25 font-mono tracking-wider">
-                                        {project.title.toLowerCase().replace(/\s+/g, '-')}.design
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="w-[52px]" />
-                        </div>
-
                         <div className="overflow-hidden">
                             <div className="project-image-inner">
-                                <img src={project.detailImage} alt={project.title} loading="lazy" className="w-full h-auto object-contain bg-[#080808]" />
+                                <img src={project.detailImage} alt={`${project.title} — final design mockup`} className="w-full max-h-[80vh] object-contain bg-[#080808]" />
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+
+            {/* ========== CASE STUDY ========== */}
+            <CaseStudy key={project.slug} project={project} />
 
             {/* ========== FOOTER ========== */}
             <Footer />

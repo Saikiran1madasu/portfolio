@@ -59,12 +59,12 @@ export default function AboutSection2() {
                         <h4 className="text-white font-semibold text-lg mb-4">About Me</h4>
                         <div className="flex flex-col gap-6">
                             <p className="text-white/60 text-base leading-relaxed">
-                                I focus on user-centered design, clean interfaces, and meaningful interactions rooted in
-                                understanding how people think, feel, and navigate digital products.
+                                Every project starts with people, not pixels. I talk to real users to find what frustrates
+                                them, turn that into personas and clear pain points, sketch ideas on paper, then move to
+                                wireframes in Balsamiq and final UI in Figma.
                             </p>
                             <p className="text-white/60 text-base leading-relaxed">
-                                By combining research-driven insights with creative intuition, I design systems that are not only
-                                functional, but thoughtful and engaging—where every decision serves a purpose.
+                                You can see that whole process, step by step, in the case studies below.
                             </p>
                         </div>
                     </TimelineContent>

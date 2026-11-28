@@ -22,30 +22,31 @@ export default function PersonalProjectsSection() {
     }, [navigate]);
 
     return (
-        <section ref={sectionRef} className="bg-[#0a0a0a] min-h-[600px] md:min-h-[800px] py-10 relative overflow-hidden flex flex-col items-center justify-center">
+        <section id="case-studies" ref={sectionRef} className="bg-[#0a0a0a] min-h-[600px] md:min-h-[800px] py-10 relative overflow-hidden flex flex-col items-center justify-center">
 
             {/* Header */}
             <div className="mb-10 text-center relative z-10 px-4">
                 <div className="flex items-center space-x-4 mb-8 max-w-4xl mx-auto">
                     <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent flex-grow" />
-                    <h3 className="text-xl font-medium text-white/80 uppercase tracking-widest">Exploration & Experiments</h3>
+                    <h3 className="text-sm md:text-xl font-medium text-white/80 uppercase tracking-widest whitespace-nowrap">Selected Work</h3>
                     <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent flex-grow" />
                 </div>
 
                 <div className="max-w-4xl mx-auto text-center">
                     <h2 className="text-3xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight text-white mb-6">
-                        <span className="mr-4">Personal</span>
+                        <span className="mr-4">Case</span>
                         <DecryptedText
-                            text="Gallery"
+                            text="Studies"
                             speed={40}
                             maxIterations={15}
-                            className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400"
+                            className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-500"
                             parentClassName="inline-block"
                             animateOn="view"
                         />
                     </h2>
                     <p className="text-white/50 text-sm md:text-base mt-4 max-w-lg mx-auto">
-                        Self-initiated design explorations and concept work
+                        Five end-to-end projects, from user research and personas to wireframes and final UI.
+                        Open one to see the full process.
                     </p>
                 </div>
             </div>

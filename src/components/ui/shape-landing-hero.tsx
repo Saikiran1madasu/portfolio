@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 
@@ -12,7 +12,8 @@ function MockupWireframeComponent({
     height = 100,
     rotate = 0,
     gradient = "from-white/[0.08]",
-    type = "desktop"
+    type = "desktop",
+    active = true
 }: {
     className?: string;
     delay?: number;
@@ -21,6 +22,8 @@ function MockupWireframeComponent({
     rotate?: number;
     gradient?: string;
     type?: "desktop" | "mobile";
+    /** false while the hero is scrolled out of view: the endless float pauses (nobody can see it) */
+    active?: boolean;
 }) {
     return (
         <motion.div
@@ -43,14 +46,12 @@ function MockupWireframeComponent({
             className={cn("absolute will-change-transform", className)}
         >
             <motion.div
-                animate={{
-                    y: [0, 15, 0],
-                }}
-                transition={{
-                    duration: 12,
-                    repeat: Number.POSITIVE_INFINITY,
-                    ease: "easeInOut",
-                }}
+                animate={active ? { y: [0, 15, 0] } : { y: 0 }}
+                transition={
+                    active
+                        ? { duration: 12, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }
+                        : { duration: 0 }
+                }
                 style={{
                     width: typeof width === "number" ? width : undefined,
                     height: typeof height === "number" ? height : undefined,
@@ -217,6 +218,8 @@ function HeroGeometric({
     };
 
     const [isReady, setIsReady] = React.useState(false);
+    const heroRef = React.useRef<HTMLDivElement>(null);
+    const heroVisible = useInView(heroRef);
 
     React.useEffect(() => {
         // Defer heavy animations until after initial paint
@@ -227,8 +230,8 @@ function HeroGeometric({
     }, []);
 
     return (
-        <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-[#030303]">
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/[0.05] via-transparent to-rose-500/[0.05] blur-3xl" />
+        <div ref={heroRef} className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-[#030303]">
+            <div className="absolute inset-0 bg-gradient-to-br from-orange-500/[0.05] via-transparent to-rose-500/[0.05] blur-3xl" />
 
             {/* Grid Line Pattern */}
             <div className="absolute inset-0 pointer-events-none z-[1]" style={{ contain: 'strict' }}>
@@ -247,6 +250,7 @@ function HeroGeometric({
                     <>
                         {/* Desktop Wireframe - Main Dashboard */}
                         <MockupWireframe
+                            active={heroVisible}
                             delay={0.3}
                             width="w-[80vw] md:w-[600px]"
                             height="h-[50vw] md:h-[340px]"
@@ -258,6 +262,7 @@ function HeroGeometric({
 
                         {/* Mobile Wireframe - Wallet App */}
                         <MockupWireframe
+                            active={heroVisible}
                             delay={0.5}
                             width="w-[40vw] md:w-[200px]"
                             height="h-[70vw] md:h-[400px]"
@@ -269,17 +274,19 @@ function HeroGeometric({
 
                         {/* Desktop Wireframe - Analytics */}
                         <MockupWireframe
+                            active={heroVisible}
                             delay={0.4}
                             width="w-[50vw] md:w-[300px]"
                             height="h-[30vw] md:h-[200px]"
                             rotate={-8}
-                            gradient="from-purple-500/[0.15]"
+                            gradient="from-orange-500/[0.15]"
                             className="left-[5%] md:left-[10%] bottom-[5%] md:bottom-[10%] opacity-40 md:opacity-70"
                             type="desktop"
                         />
 
                         {/* Mobile Wireframe - Profile */}
                         <MockupWireframe
+                            active={heroVisible}
                             delay={0.6}
                             width="w-[30vw] md:w-[180px]"
                             height="h-[60vw] md:h-[360px]"

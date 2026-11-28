@@ -1,10 +1,62 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FileText, MessageCircle, Mail, Send, Linkedin, X } from "lucide-react";
-import resumePdf from "../assets/Madasu_Sai_Kiran_Resume.pdf";
+import { FileText, MessageCircle, Mail, Send, Linkedin, X, ExternalLink, Link2, Check, Download } from "lucide-react";
+
+// Both resumes live on the resume site; "#designed" / "#ats" open that exact version.
+const RESUME_SITE = "https://saikiran1madasu.github.io/uiux-resume/";
+const resumes = [
+    {
+        id: "designed",
+        label: "Designed resume",
+        note: "For recruiters & interviews",
+        link: `${RESUME_SITE}#designed`,
+        // The orange designed PDF ships with the portfolio itself (public/)
+        pdf: `${import.meta.env.BASE_URL}Madasu_Sai_Kiran_UX_UI_Designer_Resume.pdf`,
+    },
+    {
+        id: "ats",
+        label: "ATS resume",
+        note: "Plain version for job portals",
+        link: `${RESUME_SITE}#ats`,
+        pdf: `${RESUME_SITE}Madasu_Sai_Kiran_ATS_Resume.pdf`,
+    },
+];
+
+function ResumeRow({ resume }: { resume: (typeof resumes)[number] }) {
+    const [copied, setCopied] = useState(false);
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(resume.link);
+            setCopied(true);
+        } catch {
+            window.prompt("Copy this link:", resume.link);
+        }
+        setTimeout(() => setCopied(false), 1800);
+    };
+    const action = "inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-orange-400/60 hover:text-white transition-colors";
+    return (
+        <div className="rounded-xl px-3 py-2.5 hover:bg-white/[0.04] transition-colors">
+            <p className="text-sm font-medium text-white">{resume.label}</p>
+            <p className="text-[11px] text-white/45">{resume.note}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+                <a href={resume.link} target="_blank" rel="noopener noreferrer" className={action}>
+                    <ExternalLink className="size-3" /> Open
+                </a>
+                <a href={resume.pdf} target="_blank" rel="noopener noreferrer" className={action}>
+                    <Download className="size-3" /> PDF
+                </a>
+                <button type="button" onClick={copy} className={`${action} cursor-pointer ${copied ? "border-emerald-400/60 text-emerald-300" : ""}`}>
+                    {copied ? <Check className="size-3" /> : <Link2 className="size-3" />}
+                    {copied ? "Copied!" : "Copy link"}
+                </button>
+            </div>
+        </div>
+    );
+}
 
 export default function FloatingDock() {
     const [isContactOpen, setIsContactOpen] = useState(false);
+    const [isResumeOpen, setIsResumeOpen] = useState(false);
 
     const contactOptions = [
         {
@@ -28,11 +80,33 @@ export default function FloatingDock() {
     ];
 
     const handleResumeClick = () => {
-        window.open(resumePdf, "_blank");
+        setIsContactOpen(false);
+        setIsResumeOpen((open) => !open);
     };
 
     return (
         <div className="fixed bottom-4 right-4 md:bottom-8 md:right-6 z-50 flex flex-col items-end gap-4">
+
+            {/* Resume menu (Raise Up) */}
+            <AnimatePresence>
+                {isResumeOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
+                        transition={{ duration: 0.2 }}
+                        className="mb-2 w-[260px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                    >
+                        <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
+                            <span className="text-[10px] uppercase tracking-[0.25em] text-orange-300/80">Resume</span>
+                            <button type="button" onClick={() => setIsResumeOpen(false)} aria-label="Close" className="text-white/40 hover:text-white cursor-pointer">
+                                <X className="size-3.5" />
+                            </button>
+                        </div>
+                        {resumes.map((r) => <ResumeRow key={r.id} resume={r} />)}
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* Contact Options (Raise Up) */}
             <AnimatePresence>
@@ -75,8 +149,9 @@ export default function FloatingDock() {
                     onClick={handleResumeClick}
                     className="flex flex-col items-center justify-center gap-0.5 p-2 rounded-full hover:bg-white/5 transition-all group relative overflow-hidden min-w-[50px]"
                     title="Resume"
+                    aria-expanded={isResumeOpen}
                 >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <FileText className="size-5 text-white/90 group-hover:text-blue-300 transition-colors" fill="currentColor" fillOpacity={0.2} />
                     <span className="text-[9px] font-medium text-white/80 group-hover:text-white transition-colors">Resume</span>
                 </button>
@@ -86,8 +161,8 @@ export default function FloatingDock() {
 
                 {/* Contact Toggle */}
                 <button
-                    onMouseEnter={() => setIsContactOpen(true)}
-                    onClick={() => setIsContactOpen(!isContactOpen)}
+                    onMouseEnter={() => { setIsResumeOpen(false); setIsContactOpen(true); }}
+                    onClick={() => { setIsResumeOpen(false); setIsContactOpen(!isContactOpen); }}
                     className={`flex flex-col items-center justify-center gap-0.5 p-2 rounded-full transition-all group relative overflow-hidden min-w-[50px] ${isContactOpen ? 'bg-white/10' : 'hover:bg-white/5'}`}
                     title="Contact"
                 >

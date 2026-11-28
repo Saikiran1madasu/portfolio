@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 
 const skills = [
@@ -20,82 +20,114 @@ const skills = [
     },
 ];
 
+
+/**
+ * Track the real rendered size of the section, so the SVG line always fits the content.
+ * `h` is where the line should stop: the top edge of the last card, so it ends tucked under it.
+ */
+function useSize<T extends HTMLElement>() {
+    const ref = useRef<T>(null);
+    const [size, setSize] = useState({ w: 0, h: 0 });
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const update = () => {
+            const list = el.querySelector<HTMLElement>("[data-skill-list]");
+            const last = list?.lastElementChild as HTMLElement | null;
+            const end = list && last ? list.offsetTop + last.offsetTop + 1 : el.offsetHeight;
+            setSize({ w: el.offsetWidth, h: end });
+        };
+        update();
+        const ro = new ResizeObserver(update);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+    return [ref, size] as const;
+}
+
+/** A gentle S-curve down the centre, one bend per gap, ending exactly at `h`. */
+function curvyPath(w: number, h: number, bends: number) {
+    const x = w / 2;
+    const amp = Math.min(60, w * 0.1);
+    const step = h / bends;
+    let d = `M ${x} 0`;
+    for (let i = 0; i < bends; i++) {
+        const y0 = i * step;
+        const dir = i % 2 === 0 ? -1 : 1;
+        d += ` Q ${x + dir * amp} ${y0 + step / 2} ${x} ${y0 + step}`;
+    }
+    return d;
+}
+
 export default function SkillsSection() {
-    const containerRef = useRef<HTMLDivElement>(null);
+    const [containerRef, { w, h }] = useSize<HTMLDivElement>();
+
+    // Draw the line as the section scrolls through the middle of the screen,
+    // so it's fully drawn by the time the last card is in view.
     const { scrollYProgress } = useScroll({
         target: containerRef,
-        offset: ["start end", "end start"],
+        offset: ["start 75%", "end 65%"],
     });
-
     const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
-    // Calculate dynamic height based on number of cards
-
-    // 400 units per card for smooth curves matching the reference
-
+    // Same curvy centre line on every screen size; it's re-measured whenever the layout changes.
+    const d = w && h ? curvyPath(w, h, skills.length) : "";
 
     return (
-        <section className="bg-[#0a0a0a] min-h-screen relative overflow-hidden text-white pt-0" id="skills">
+        <section className="bg-[#0a0a0a] relative overflow-hidden text-white py-16 md:py-24" id="skills">
+            <div ref={containerRef} className="w-full max-w-[600px] mx-auto relative px-4 sm:px-0">
+                {d && (
+                    <svg
+                        className="absolute top-0 left-0 pointer-events-none z-0"
+                        width={w}
+                        height={h}
+                        viewBox={`0 0 ${w} ${h}`}
+                        aria-hidden
+                    >
+                        {/* faint full track, with the bright line drawing over it on scroll */}
+                        <path d={d} stroke="rgba(255,255,255,0.08)" strokeWidth="2" fill="none" />
+                        <motion.path
+                            d={d}
+                            stroke="url(#skills-line)"
+                            strokeWidth="2.5"
+                            fill="none"
+                            strokeLinecap="round"
+                            style={{ pathLength }}
+                        />
+                        <defs>
+                            <linearGradient id="skills-line" x1="0" y1="0" x2="0" y2={h} gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stopColor="#fbbf24" />
+                                <stop offset="100%" stopColor="#f97316" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                )}
 
-            {/* Timeline Container - Relative Parent for Line & Content */}
-            <div
-                ref={containerRef}
-                className="w-full max-w-[600px] mx-auto relative px-4 sm:px-0 pt-0"
-            >
-
-                {/* SVG Path Background - Starts from top of this container */}
-                <svg
-                    style={{
-                        position: "absolute",
-                        top: 0,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        width: "100%",
-                        height: "250vh", // User specific height
-                        pointerEvents: "none",
-                        zIndex: 0,
-                        overflow: 'visible'
-                    }}
-                    viewBox="0 0 400 2200" // User specific viewBox
-                    preserveAspectRatio="xMidYMid slice"
-                >
-                    <motion.path
-                        d="M 200 0 Q 150 150 200 300 Q 250 550 200 700 Q 150 950 200 1100 Q 250 1350 200 1500 Q 250 1450 200 1600 L 200 2100"
-                        stroke="rgba(255, 255, 255, 0.5)"
-                        strokeWidth="3"
-                        fill="none"
-                        strokeLinecap="round"
-                        style={{ pathLength }}
-                    />
-                </svg>
-
-                {/* Title Section - Now inside container so line starts behind it */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6 }}
                     viewport={{ once: true }}
-                    className="text-center mb-20 relative z-10 bg-[#0a0a0a]"
+                    className="relative z-10 mb-16 md:mb-20 text-center"
                 >
-                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">Skills</h2>
-                    <div className="w-20 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto rounded-full" />
+                    <h2 className="inline-block bg-[#0a0a0a] px-3 text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">Skills</h2>
+                    <div className="w-20 h-1 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full mx-auto" />
                 </motion.div>
 
-                {/* Cards container */}
-                <div className="flex flex-col gap-[120px] md:gap-[200px] relative z-10">
+                {/* gap leaves room for the curve to show between cards, on phones too */}
+                <div data-skill-list className="flex flex-col gap-24 sm:gap-[120px] md:gap-[200px] relative z-10 pb-4">
                     {skills.map((skill, index) => (
-                        <SkillCard key={index} skill={skill} />
+                        <SkillCard key={index} skill={skill} index={index} />
                     ))}
                 </div>
-
             </div>
         </section>
     );
 }
 
-function SkillCard({ skill }: { skill: typeof skills[0] }) {
+function SkillCard({ skill, index }: { skill: typeof skills[0]; index: number }) {
     const cardRef = useRef(null);
-    const isInView = useInView(cardRef, { once: true, margin: "-100px" });
+    const isInView = useInView(cardRef, { once: true, margin: "-15% 0px" });
 
     return (
         <motion.div
@@ -103,12 +135,11 @@ function SkillCard({ skill }: { skill: typeof skills[0] }) {
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="group relative p-6 md:p-10 rounded-2xl bg-white/5 backdrop-blur-md border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.15)] overflow-hidden"
+            className="group relative p-5 sm:p-6 md:p-10 rounded-2xl bg-white/5 backdrop-blur-md border border-orange-500/30 shadow-[0_0_15px_rgba(249,115,22,0.15)] overflow-hidden"
         >
-            <h3 className="text-2xl font-bold text-white mb-4">{skill.title}</h3>
-            <p className="text-base text-neutral-300 leading-relaxed">
-                {skill.description}
-            </p>
+            <span className="block font-mono text-xs text-orange-300/60 mb-2">{String(index + 1).padStart(2, "0")}</span>
+            <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">{skill.title}</h3>
+            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">{skill.description}</p>
         </motion.div>
     );
 }

@@ -1,10 +1,11 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useInView, useMotionValue, useTransform, animate, AnimatePresence } from "framer-motion";
+import { Lock } from "lucide-react";
 import DecryptedText from "./ui/DecryptedText";
 
 const stats = [
     {
-        number: 7,
+        number: 13,
         label: "Websites",
         theme: "orange",
         primary: "Designed and developed responsive websites across fintech, marketing, and dashboard platforms.",
@@ -31,7 +32,7 @@ export default function ProjectsSection() {
         <section className="bg-[#0a0a0a] text-white py-24 sm:py-32 relative overflow-hidden" id="projects">
             {/* Background Ambience */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[100px]" />
+                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] bg-orange-900/10 rounded-full blur-[100px]" />
                 <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[100px]" />
             </div>
 
@@ -53,7 +54,7 @@ export default function ProjectsSection() {
                                     text="Measurable"
                                     speed={40}
                                     maxIterations={15}
-                                    className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400"
+                                    className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-500"
                                     parentClassName="inline-block"
                                     animateOn="view"
                                 />
@@ -61,13 +62,28 @@ export default function ProjectsSection() {
                                     text="Impact"
                                     speed={40}
                                     maxIterations={15}
-                                    className="text-purple-300"
+                                    className="text-orange-300"
                                     parentClassName="inline-block"
                                     animateOn="view"
                                 />
                             </div>
                             <span className="block mt-1">Across Digital Experiences.</span>
                         </h2>
+
+                        {/* Company work can't be shown here (office policy), so say so up front */}
+                        <motion.p
+                            initial={{ opacity: 0, y: 12 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.6, delay: 0.2 }}
+                            className="mx-auto mt-8 inline-flex max-w-2xl items-start gap-3 rounded-2xl border border-orange-500/20 bg-orange-500/[0.05] px-5 py-4 text-left text-sm leading-relaxed text-white/65 md:text-base"
+                        >
+                            <Lock className="mt-0.5 size-4 shrink-0 text-orange-400" aria-hidden />
+                            <span>
+                                My company projects are live products, but under my company&apos;s policy I can&apos;t
+                                showcase them here. I&apos;m happy to walk you through my role and process in an interview.
+                            </span>
+                        </motion.p>
                     </div>
                 </div>
 
