@@ -3,12 +3,17 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
-// Hidden visitor counter (counts only, no personal data). It goes into the built
-// home page just before </body>, so only the hosted site counts, not local previews.
-// Its own key keeps it separate from the GitHub profile counter.
-const VIEW_COUNTER =
-  '<img src="https://komarev.com/ghpvc/?username=Saikiran1madasu-portfolio" width="1" height="1" alt="" ' +
-  'aria-hidden="true" style="position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none" />';
+// Hidden visitor counter (counts only, no personal data or cookies). It goes into the built
+// home page just before </body> and only counts visits on saikiran1madasu.github.io, once
+// per browser visit, so refreshes, local previews and other hosts are never counted.
+// The daily "Portfolio views" workflow reads this total and sends the GitHub notification.
+const VIEW_COUNTER = `<script>
+    (function () {
+      if (location.hostname !== "saikiran1madasu.github.io") return;
+      try { if (sessionStorage.getItem("pv")) return; sessionStorage.setItem("pv", "1"); } catch (e) {}
+      fetch("https://abacus.jasoncameron.dev/hit/saikiran1madasu-github-io/portfolio", { mode: "no-cors", keepalive: true }).catch(function () {});
+    })();
+  </script>`;
 
 const viewCounter = {
   name: "hidden-view-counter",
