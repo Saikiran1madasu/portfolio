@@ -1,0 +1,64 @@
+name: Portfolio views
+
+# Reads the hidden visitor counter on the portfolio home page once a day,
+# saves the total in views.csv on the "stats" branch, and comments on an issue
+# so GitHub emails the count. Only totals are collected, never visitor details.
+
+on:
+  schedule:
+    - cron: "0 15 * * *"   # every day, 8:30 PM India time
+  workflow_dispatch:         # "Run workflow" button on the Actions tab
+  push:                      # also runs once whenever this file itself changes
+    branches: [main]
+    paths: [.github/workflows/portfolio-views.yml]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: portfolio-views
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the stats branch
+        run: |
+          git clone --depth 1 --branch stats "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" stats \
+          || (mkdir stats && cd stats && git init -q -b stats && git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" && echo "date,views" > views.csv)
+
+      - name: Read the hidden counter
+        working-directory: stats
+        run: |
+          # Reading the counter from here does not add a view, so the number is used as-is
+          # (a brand-new counter reads 0, never -1).
+          VIEWS=$(curl -fsSL "https://komarev.com/ghpvc/?username=Saikiran1madasu-portfolio" | grep -oE '>[0-9][0-9,]*<' | tail -1 | tr -d '>,<')
+          test -n "$VIEWS"
+          PREV=$(tail -1 views.csv | cut -d, -f2); case "$PREV" in ''|*[!0-9]*) PREV=0;; esac
+          NEW=$((VIEWS - PREV)); [ "$NEW" -lt 0 ] && NEW=0
+          echo "$(date -u +%F),$VIEWS" >> views.csv
+          echo "TOTAL=$VIEWS" >> "$GITHUB_ENV"; echo "NEW=$NEW" >> "$GITHUB_ENV"
+          tail -3 views.csv
+
+      - name: Save
+        working-directory: stats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add views.csv
+          git commit -qm "Portfolio views $(date -u +%F)"
+          git push -q origin stats
+
+      - name: Notify me
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NUM=$(gh issue list --state open --search "Portfolio views in:title" --json number --jq '.[0].number')
+          if [ -z "$NUM" ]; then
+            NUM=$(gh issue create --title "Portfolio views" --body "Each day this issue gets a comment with the total number of portfolio visits. Watch this repo (or keep this issue subscribed) to get it by email and in the GitHub app. Only counts are collected, never visitor names or personal data. Your own visits count too." | grep -oE '[0-9]+$')
+          fi
+          gh issue edit "$NUM" --title "Portfolio views: $TOTAL total"
+          gh issue comment "$NUM" --body "@Saikiran1madasu 👀 Your portfolio has **$TOTAL views in total** (+$NEW today)."
