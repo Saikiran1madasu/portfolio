@@ -1,4 +1,4 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Builds the portfolio and publishes it to GitHub Pages
 name: Deploy static content to Pages
 
 on:
@@ -9,7 +9,7 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# contents: write keeps the gh-pages branch updated; pages + id-token publish to GitHub Pages
 permissions:
   contents: write
   pages: write
@@ -22,43 +22,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
-          
+
       - name: Install dependencies
         run: npm ci
-        
+
       - name: Build
         run: npm run build
-        
-      # Keeps the gh-pages branch up to date (used if Pages is set to "Deploy from a branch")
-      - name: Deploy to gh-pages
+
+      # Keeps a copy of the built site on the gh-pages branch
+      - name: Update gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
 
-      # Publishes straight to GitHub Pages (used if Pages is set to "GitHub Actions",
-      # which is how the site was last deployed). Whichever setting is active, the site updates.
-      - name: Upload site for GitHub Pages
-        uses: actions/upload-pages-artifact@v3
+      - name: Package site for GitHub Pages
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ./dist
 
+  # Publishes the packaged site (Settings → Pages → Source must be "GitHub Actions")
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish to GitHub Pages
-        id: pages
+        id: deployment
         uses: actions/deploy-pages@v4
-        continue-on-error: true
