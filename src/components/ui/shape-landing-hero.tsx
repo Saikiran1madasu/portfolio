@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 
@@ -202,8 +202,19 @@ function HeroGeometric({
     title2 = "Crafting Exceptional Websites",
 }: {
     title1?: string;
-    title2?: string;
+    title2?: string | string[];
 }) {
+    // title2 can be a list of roles: they take turns, one every few seconds
+    const roles = Array.isArray(title2) ? title2 : [title2];
+    const [roleIndex, setRoleIndex] = React.useState(0);
+    const reduceMotion = useReducedMotion();
+
+    React.useEffect(() => {
+        if (roles.length < 2) return;
+        const id = window.setInterval(() => setRoleIndex((i) => (i + 1) % roles.length), 2800);
+        return () => window.clearInterval(id);
+    }, [roles.length]);
+
     const fadeUpVariants = {
         hidden: { opacity: 0, y: 30 },
         visible: (i: number) => ({
@@ -300,7 +311,7 @@ function HeroGeometric({
             </div>
 
             <div className="relative z-10 container mx-auto px-4 md:px-6">
-                <div className="max-w-3xl mx-auto text-center">
+                <div className="max-w-3xl lg:max-w-5xl mx-auto text-center">
 
 
                     <motion.div
@@ -309,16 +320,38 @@ function HeroGeometric({
                         initial="hidden"
                         animate="visible"
                     >
-                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-2 md:mb-4 tracking-tight leading-tight px-4 w-full">
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold mb-2 md:mb-4 tracking-tight leading-tight px-4 w-full">
                             <span className="block bg-clip-text text-transparent bg-gradient-to-b from-white to-white/80 pb-4 whitespace-nowrap">
                                 {title1}
                             </span>
+                            <span className="sr-only">{roles.join(" and ")}</span>
                             <span
-                                className={cn(
-                                    "block text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-white/90 to-sky-400 whitespace-nowrap pb-4"
-                                )}
+                                aria-hidden="true"
+                                className="relative block text-2xl sm:text-4xl md:text-5xl lg:text-7xl font-semibold pb-4"
                             >
-                                {title2}
+                                {/* Invisible copy of the longest role keeps the height steady while roles swap */}
+                                <span className="invisible block whitespace-nowrap">
+                                    {roles.reduce((a, b) => (b.length > a.length ? b : a), "")}
+                                </span>
+                                <AnimatePresence mode="wait" initial={false}>
+                                    <motion.span
+                                        key={roles[roleIndex]}
+                                        className="absolute inset-x-0 top-0 block whitespace-nowrap"
+                                        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "40%", filter: "blur(8px)" }}
+                                        animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
+                                        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "-40%", filter: "blur(8px)" }}
+                                        transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}
+                                    >
+                                        <motion.span
+                                            className="inline-block bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-white/90 to-sky-400"
+                                            initial={reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }}
+                                            animate={{ clipPath: "inset(0 0% 0 0)" }}
+                                            transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
+                                        >
+                                            {roles[roleIndex]}
+                                        </motion.span>
+                                    </motion.span>
+                                </AnimatePresence>
                             </span>
                         </h1>
                     </motion.div>
