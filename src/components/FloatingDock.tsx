@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FileText, MessageCircle, Mail, Send, Linkedin, X, ExternalLink, Link2, Check, Download } from "lucide-react";
+import { FileText, MessageCircle, Mail, Send, Linkedin, X, ExternalLink, Link2, Check, Download, ArrowUpRight } from "lucide-react";
 
 // The resume lives on the resume site; "?resume=designed" opens a clean view of just
 // that resume (no app buttons or tabs), which is what recruiters should see.
@@ -9,7 +9,6 @@ const resumes = [
     {
         id: "designed",
         label: "Designed resume",
-        note: "For recruiters & interviews",
         link: `${RESUME_SITE}?resume=designed`,
         // The orange designed PDF ships with the portfolio itself (public/)
         pdf: `${import.meta.env.BASE_URL}Madasu_Sai_Kiran_UX_UI_Designer_Resume.pdf`,
@@ -29,20 +28,24 @@ function ResumeRow({ resume }: { resume: (typeof resumes)[number] }) {
     };
     const action = "inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-orange-400/60 hover:text-white transition-colors";
     return (
-        <div className="rounded-xl px-3 py-2.5 hover:bg-white/[0.04] transition-colors">
-            <p className="text-sm font-medium text-white">{resume.label}</p>
-            <p className="text-[11px] text-white/45">{resume.note}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-                <a href={resume.link} target="_blank" rel="noopener noreferrer" className={action}>
-                    <ExternalLink className="size-3" /> Open
-                </a>
-                <a href={resume.pdf} target="_blank" rel="noopener noreferrer" className={action}>
-                    <Download className="size-3" /> PDF
-                </a>
-                <button type="button" onClick={copy} className={`${action} cursor-pointer ${copied ? "border-emerald-400/60 text-emerald-300" : ""}`}>
-                    {copied ? <Check className="size-3" /> : <Link2 className="size-3" />}
-                    {copied ? "Copied!" : "Copy link"}
-                </button>
+        <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[0.04] transition-colors">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-orange-400/30 bg-orange-500/10 text-orange-300">
+                <FileText className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-white">{resume.label}</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <a href={resume.link} target="_blank" rel="noopener noreferrer" className={action}>
+                        <ExternalLink className="size-3" /> Open
+                    </a>
+                    <a href={resume.pdf} target="_blank" rel="noopener noreferrer" className={action}>
+                        <Download className="size-3" /> PDF
+                    </a>
+                    <button type="button" onClick={copy} className={`${action} cursor-pointer ${copied ? "border-emerald-400/60 text-emerald-300" : ""}`}>
+                        {copied ? <Check className="size-3" /> : <Link2 className="size-3" />}
+                        {copied ? "Copied!" : "Copy link"}
+                    </button>
+                </div>
             </div>
         </div>
     );
@@ -54,23 +57,23 @@ export default function FloatingDock() {
 
     const contactOptions = [
         {
-            icon: <Mail className="size-5 text-red-400" />,
+            icon: <Mail className="size-4" />,
+            tile: "border-red-400/30 bg-red-500/10 text-red-400",
             label: "Email",
             link: "mailto:saikiran123.madasu@gmail.com",
-            color: "hover:bg-red-500/20 hover:border-red-500/50"
         },
         {
-            icon: <Send className="size-5 text-blue-400" />,
-            label: "Telegram",
-            link: "https://t.me/saikiran1madasu",
-            color: "hover:bg-blue-500/20 hover:border-blue-500/50"
-        },
-        {
-            icon: <Linkedin className="size-5 text-blue-600" />,
+            icon: <Linkedin className="size-4" />,
+            tile: "border-blue-500/30 bg-blue-600/10 text-blue-500",
             label: "LinkedIn",
             link: "https://www.linkedin.com/in/madasusaikiran",
-            color: "hover:bg-blue-700/20 hover:border-blue-700/50"
-        }
+        },
+        {
+            icon: <Send className="size-4" />,
+            tile: "border-sky-400/30 bg-sky-500/10 text-sky-400",
+            label: "Telegram",
+            link: "https://t.me/saikiran1madasu",
+        },
     ];
 
     const handleResumeClick = () => {
@@ -89,7 +92,7 @@ export default function FloatingDock() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="mb-2 w-[260px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                        className="mb-2 w-[310px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
                     >
                         <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
                             <span className="text-[10px] uppercase tracking-[0.25em] text-orange-300/80">Resume</span>
@@ -102,34 +105,36 @@ export default function FloatingDock() {
                 )}
             </AnimatePresence>
 
-            {/* Contact Options (Raise Up) */}
+            {/* Contact menu (Raise Up): same card as the Resume menu */}
             <AnimatePresence>
                 {isContactOpen && (
                     <motion.div
-                        initial={{ opacity: 0, y: 20, scale: 0.8 }}
+                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.8 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="flex flex-col gap-3 mb-2 items-end"
+                        className="mb-2 w-[310px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
                     >
-                        {contactOptions.map((option, index) => (
-                            <motion.a
-                                key={index}
+                        <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
+                            <span className="text-[10px] uppercase tracking-[0.25em] text-orange-300/80">Contact</span>
+                            <button type="button" onClick={() => setIsContactOpen(false)} aria-label="Close" className="text-white/40 hover:text-white cursor-pointer">
+                                <X className="size-3.5" />
+                            </button>
+                        </div>
+                        {contactOptions.map((option) => (
+                            <a
+                                key={option.label}
                                 href={option.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: index * 0.05 }}
-                                className={`p-3 rounded-full bg-neutral-900 border border-white/20 shadow-xl transition-all duration-300 group relative flex items-center justify-center ${option.color}`}
-                                whileHover={{ scale: 1.1, x: -5 }}
+                                className="group flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[0.04] transition-colors"
                             >
-                                {option.icon}
-                                {/* Tooltip */}
-                                <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-black/80 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                                    {option.label}
+                                <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg border transition-transform group-hover:scale-105 ${option.tile}`}>
+                                    {option.icon}
                                 </span>
-                            </motion.a>
+                                <span className="flex-1 text-sm font-medium text-white">{option.label}</span>
+                                <ArrowUpRight className="size-4 shrink-0 text-white/30 group-hover:text-orange-300 transition-colors" />
+                            </a>
                         ))}
                     </motion.div>
                 )}
