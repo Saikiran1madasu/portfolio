@@ -452,15 +452,33 @@ class App {
     }
     onWheel(e) {
         const delta = e.deltaY || e.wheelDelta || e.detail;
+        if (!delta) return;
+        // Remember where this burst of wheel input started, so onCheck can tell
+        // whether the user actually asked to move.
+        if (this.wheelStart === undefined || this.wheelStart === null) {
+            this.wheelStart = this.scroll.target;
+        }
         this.scroll.target += (delta > 0 ? this.scrollSpeed : -this.scrollSpeed) * 0.2;
         this.onCheckDebounce();
     }
     onCheck() {
         if (!this.medias || !this.medias[0]) return;
         const width = this.medias[0].width;
-        const itemIndex = Math.round(Math.abs(this.scroll.target) / width);
-        const item = width * itemIndex;
-        this.scroll.target = this.scroll.target < 0 ? -item : item;
+        let itemIndex = Math.round(this.scroll.target / width);
+        // A trackpad sends dozens of wheel events per swipe, so the nudges above add
+        // up to more than half a card and the rounding lands on the next one. A mouse
+        // wheel sends one event per notch, which is far less than half a card, so the
+        // rounding used to pull it straight back to the same card. If a wheel burst
+        // moved at all but would land back where it started, step one card that way.
+        if (this.wheelStart !== undefined && this.wheelStart !== null) {
+            const startIndex = Math.round(this.wheelStart / width);
+            const moved = this.scroll.target - this.wheelStart;
+            if (itemIndex === startIndex && moved !== 0) {
+                itemIndex += moved > 0 ? 1 : -1;
+            }
+            this.wheelStart = null;
+        }
+        this.scroll.target = width * itemIndex;
     }
     onResize() {
         this.screen = {
