@@ -205,7 +205,8 @@ function HeroGeometric({
     title2?: string | string[];
 }) {
     // title2 can be a list of roles: they take turns, one every few seconds
-    const roles = Array.isArray(title2) ? title2 : [title2];
+    const roleKey = Array.isArray(title2) ? title2.join("|") : title2;
+    const roles = React.useMemo(() => roleKey.split("|"), [roleKey]);
     const [roleIndex, setRoleIndex] = React.useState(0);
     const reduceMotion = useReducedMotion();
 
@@ -214,6 +215,24 @@ function HeroGeometric({
         const id = window.setInterval(() => setRoleIndex((i) => (i + 1) % roles.length), 2800);
         return () => window.clearInterval(id);
     }, [roles.length]);
+
+    // Split roles into the shared start ("UI") and the part that changes
+    const rolePrefix = React.useMemo(() => {
+        let pre = roles[0] ?? "";
+        for (const r of roles) while (!r.startsWith(pre)) pre = pre.slice(0, -1);
+        return roles.length > 1 ? pre : "";
+    }, [roles]);
+    const roleSuffixes = roles.map((r) => r.slice(rolePrefix.length));
+    const suffixRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
+    const [suffixWidths, setSuffixWidths] = React.useState<number[]>([]);
+
+    React.useLayoutEffect(() => {
+        const measure = () => setSuffixWidths(suffixRefs.current.map((el) => (el ? el.offsetWidth : 0)));
+        measure();
+        document.fonts?.ready.then(measure);
+        window.addEventListener("resize", measure);
+        return () => window.removeEventListener("resize", measure);
+    }, [rolePrefix, roles.length]);
 
     const fadeUpVariants = {
         hidden: { opacity: 0, y: 30 },
@@ -320,38 +339,48 @@ function HeroGeometric({
                         initial="hidden"
                         animate="visible"
                     >
-                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold mb-2 md:mb-4 tracking-tight leading-tight px-4 w-full">
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[5.25rem] font-bold mb-2 md:mb-4 tracking-tight leading-tight px-4 w-full">
                             <span className="block bg-clip-text text-transparent bg-gradient-to-b from-white to-white/80 pb-4 whitespace-nowrap">
                                 {title1}
                             </span>
                             <span className="sr-only">{roles.join(" and ")}</span>
                             <span
                                 aria-hidden="true"
-                                className="relative block text-2xl sm:text-4xl md:text-5xl lg:text-7xl font-semibold pb-4"
+                                className="block text-2xl sm:text-4xl md:text-5xl lg:text-[4.25rem] font-semibold pb-4 whitespace-nowrap"
                             >
-                                {/* Invisible copy of the longest role keeps the height steady while roles swap */}
-                                <span className="invisible block whitespace-nowrap">
-                                    {roles.reduce((a, b) => (b.length > a.length ? b : a), "")}
-                                </span>
-                                <AnimatePresence mode="wait" initial={false}>
-                                    <motion.span
-                                        key={roles[roleIndex]}
-                                        className="absolute inset-x-0 top-0 block whitespace-nowrap"
-                                        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "40%", filter: "blur(8px)" }}
-                                        animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
-                                        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "-40%", filter: "blur(8px)" }}
-                                        transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}
-                                    >
-                                        <motion.span
-                                            className="inline-block bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-white/90 to-sky-400"
-                                            initial={reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }}
-                                            animate={{ clipPath: "inset(0 0% 0 0)" }}
-                                            transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
+                                {/* The shared start ("UI") stays put; only the rest of the role rolls */}
+                                <motion.span layout="position" className="inline-block bg-clip-text text-transparent bg-gradient-to-r from-teal-300 to-teal-200">
+                                    {rolePrefix}
+                                </motion.span>
+                                <motion.span
+                                    className="relative inline-block align-bottom overflow-hidden whitespace-pre pb-[0.15em] -mb-[0.15em]"
+                                    animate={{ width: suffixWidths[roleIndex] ?? "auto" }}
+                                    transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.25, 0.4, 0.25, 1] }}
+                                >
+                                    {/* Hidden copies, used only to measure each ending's width */}
+                                    {roleSuffixes.map((sfx, i) => (
+                                        <span
+                                            key={"m" + i}
+                                            ref={(el) => { suffixRefs.current[i] = el; }}
+                                            className="invisible absolute left-0 top-0 whitespace-pre"
                                         >
-                                            {roles[roleIndex]}
+                                            {sfx}
+                                        </span>
+                                    ))}
+                                    <span className="invisible whitespace-pre">{roleSuffixes[roleIndex]}</span>
+                                    <AnimatePresence initial={false}>
+                                        <motion.span
+                                            key={roleIndex}
+                                            className="absolute left-0 top-0 whitespace-pre bg-clip-text text-transparent bg-gradient-to-r from-teal-200 via-white/90 to-sky-400"
+                                            initial={reduceMotion ? { opacity: 0 } : { y: "100%", opacity: 0 }}
+                                            animate={{ y: "0%", opacity: 1 }}
+                                            exit={reduceMotion ? { opacity: 0 } : { y: "-100%", opacity: 0 }}
+                                            transition={{ duration: 0.55, ease: [0.25, 0.4, 0.25, 1] }}
+                                        >
+                                            {roleSuffixes[roleIndex]}
                                         </motion.span>
-                                    </motion.span>
-                                </AnimatePresence>
+                                    </AnimatePresence>
+                                </motion.span>
                             </span>
                         </h1>
                     </motion.div>
