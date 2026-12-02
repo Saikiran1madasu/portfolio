@@ -216,13 +216,20 @@ function HeroGeometric({
         return () => window.clearInterval(id);
     }, [roles.length]);
 
-    // Split roles into the shared start ("UI") and the part that changes
+    // Split roles into a shared start, the part that changes, and a shared end
+    // (e.g. "UI/UX Designer" + "Full Stack Designer" keeps " Designer" fixed)
     const rolePrefix = React.useMemo(() => {
         let pre = roles[0] ?? "";
         for (const r of roles) while (!r.startsWith(pre)) pre = pre.slice(0, -1);
         return roles.length > 1 ? pre : "";
     }, [roles]);
-    const roleSuffixes = roles.map((r) => r.slice(rolePrefix.length));
+    const roleEnd = React.useMemo(() => {
+        const rest = roles.map((r) => r.slice(rolePrefix.length));
+        let end = rest[0] ?? "";
+        for (const r of rest) while (!r.endsWith(end)) end = end.slice(1);
+        return roles.length > 1 && rest.every((r) => r.length > end.length) ? end : "";
+    }, [roles, rolePrefix]);
+    const roleSuffixes = roles.map((r) => r.slice(rolePrefix.length, r.length - roleEnd.length));
     const suffixRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
     const [suffixWidths, setSuffixWidths] = React.useState<number[]>([]);
 
@@ -381,6 +388,11 @@ function HeroGeometric({
                                         </motion.span>
                                     </AnimatePresence>
                                 </motion.span>
+                                {roleEnd && (
+                                    <motion.span layout="position" className="inline-block whitespace-pre bg-clip-text text-transparent bg-gradient-to-r from-white/90 to-sky-400">
+                                        {roleEnd}
+                                    </motion.span>
+                                )}
                             </span>
                         </h1>
                     </motion.div>

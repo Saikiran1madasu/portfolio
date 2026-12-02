@@ -55,7 +55,7 @@ function HomePage() {
                     >
                         <HeroGeometric
                             title1="Madasu Sai Kiran"
-                            title2={["UI/UX Designer", "UI Developer"]}
+                            title2={["UI/UX Designer", "Full Stack Designer"]}
                         />
                         <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
                             <FadeInWrapper><AboutSection2 /></FadeInWrapper>
