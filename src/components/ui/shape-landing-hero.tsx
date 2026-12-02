@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 
@@ -197,13 +197,98 @@ function MockupWireframeComponent({
     );
 }
 
+// Teal -> soft white -> sky, the same colours as the old gradient, given per letter
+// so each letter can move on its own and still read as one gradient line.
+const ROLE_STOPS: [number, number, number, number][] = [
+    [94, 234, 212, 1],
+    [255, 255, 255, 0.9],
+    [56, 189, 248, 1],
+];
+function roleColor(t: number) {
+    const x = Math.min(Math.max(t, 0), 1) * (ROLE_STOPS.length - 1);
+    const i = Math.min(Math.floor(x), ROLE_STOPS.length - 2);
+    const f = x - i;
+    const [a, b] = [ROLE_STOPS[i], ROLE_STOPS[i + 1]];
+    const m = (k: number) => a[k] + (b[k] - a[k]) * f;
+    return `rgba(${Math.round(m(0))}, ${Math.round(m(1))}, ${Math.round(m(2))}, ${m(3).toFixed(2)})`;
+}
+
+const letterVariants: Variants = {
+    enter: { y: "110%", opacity: 0 },
+    show: (i: number) => ({
+        y: "0%",
+        opacity: 1,
+        transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const, delay: 0.22 + i * 0.03 },
+    }),
+    leave: (i: number) => ({
+        y: "-110%",
+        opacity: 0,
+        transition: { duration: 0.4, ease: [0.55, 0, 0.75, 0.3] as const, delay: i * 0.02 },
+    }),
+};
+
+function GradientLetters({ text, start, total, animated = false }: { text: string; start: number; total: number; animated?: boolean }) {
+    return (
+        <>
+            {Array.from(text).map((ch, i) => {
+                const color = roleColor(total > 1 ? (start + i) / (total - 1) : 0);
+                if (!animated) {
+                    return <span key={i} style={{ color }}>{ch}</span>;
+                }
+                return (
+                    <motion.span key={i} custom={i} variants={letterVariants} className="inline-block whitespace-pre" style={{ color }}>
+                        {ch}
+                    </motion.span>
+                );
+            })}
+        </>
+    );
+}
+
 function HeroGeometric({
     title1 = "Elevate Your Digital Vision",
     title2 = "Crafting Exceptional Websites",
 }: {
     title1?: string;
-    title2?: string;
+    title2?: string | string[];
 }) {
+    // title2 can be a list of roles: they take turns, one every few seconds
+    const roleKey = Array.isArray(title2) ? title2.join("|") : title2;
+    const roles = React.useMemo(() => roleKey.split("|"), [roleKey]);
+    const [roleIndex, setRoleIndex] = React.useState(0);
+    const reduceMotion = useReducedMotion();
+
+    React.useEffect(() => {
+        if (roles.length < 2) return;
+        const id = window.setInterval(() => setRoleIndex((i) => (i + 1) % roles.length), 2800);
+        return () => window.clearInterval(id);
+    }, [roles.length]);
+
+    // Split roles into a shared start, the part that changes, and a shared end
+    // (e.g. "UI/UX Designer" + "Full Stack Designer" keeps " Designer" fixed)
+    const rolePrefix = React.useMemo(() => {
+        let pre = roles[0] ?? "";
+        for (const r of roles) while (!r.startsWith(pre)) pre = pre.slice(0, -1);
+        return roles.length > 1 ? pre : "";
+    }, [roles]);
+    const roleEnd = React.useMemo(() => {
+        const rest = roles.map((r) => r.slice(rolePrefix.length));
+        let end = rest[0] ?? "";
+        for (const r of rest) while (!r.endsWith(end)) end = end.slice(1);
+        return roles.length > 1 && rest.every((r) => r.length > end.length) ? end : "";
+    }, [roles, rolePrefix]);
+    const roleSuffixes = roles.map((r) => r.slice(rolePrefix.length, r.length - roleEnd.length));
+    const suffixRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
+    const [suffixWidths, setSuffixWidths] = React.useState<number[]>([]);
+
+    React.useLayoutEffect(() => {
+        const measure = () => setSuffixWidths(suffixRefs.current.map((el) => (el ? el.offsetWidth : 0)));
+        measure();
+        document.fonts?.ready.then(measure);
+        window.addEventListener("resize", measure);
+        return () => window.removeEventListener("resize", measure);
+    }, [rolePrefix, roles.length]);
+
     const fadeUpVariants = {
         hidden: { opacity: 0, y: 30 },
         visible: (i: number) => ({
@@ -300,7 +385,7 @@ function HeroGeometric({
             </div>
 
             <div className="relative z-10 container mx-auto px-4 md:px-6">
-                <div className="max-w-3xl mx-auto text-center">
+                <div className="max-w-3xl lg:max-w-5xl mx-auto text-center">
 
 
                     <motion.div
@@ -309,16 +394,58 @@ function HeroGeometric({
                         initial="hidden"
                         animate="visible"
                     >
-                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-2 md:mb-4 tracking-tight leading-tight px-4 w-full">
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[5.25rem] font-bold mb-2 md:mb-4 tracking-tight leading-tight px-4 w-full">
                             <span className="block bg-clip-text text-transparent bg-gradient-to-b from-white to-white/80 pb-4 whitespace-nowrap">
                                 {title1}
                             </span>
+                            <span className="sr-only">{roles.join(" and ")}</span>
                             <span
-                                className={cn(
-                                    "block text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-white/90 to-sky-400 whitespace-nowrap pb-4"
-                                )}
+                                aria-hidden="true"
+                                className="block text-2xl sm:text-4xl md:text-5xl lg:text-[4.25rem] font-semibold pb-4 whitespace-nowrap"
                             >
-                                {title2}
+                                {/* Shared parts stay still; the changing word rolls letter by letter */}
+                                {rolePrefix && <GradientLetters text={rolePrefix} start={0} total={roles[roleIndex].length} />}
+                                <motion.span
+                                    className="relative inline-block align-bottom overflow-hidden whitespace-pre pb-[0.18em] -mb-[0.18em]"
+                                    initial={false}
+                                    animate={{ width: suffixWidths[roleIndex] || "auto" }}
+                                    transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.65, 0, 0.35, 1] }}
+                                >
+                                    {/* Hidden copies, used only to measure each word's width */}
+                                    {roleSuffixes.map((sfx, i) => (
+                                        <span
+                                            key={"m" + i}
+                                            ref={(el) => { suffixRefs.current[i] = el; }}
+                                            className="invisible absolute left-0 top-0 whitespace-pre"
+                                        >
+                                            {sfx}
+                                        </span>
+                                    ))}
+                                    <span className="invisible whitespace-pre">{roleSuffixes[roleIndex]}</span>
+                                    <AnimatePresence initial={false}>
+                                        <motion.span
+                                            key={roleIndex}
+                                            className="absolute left-0 top-0 whitespace-pre"
+                                            initial="enter"
+                                            animate="show"
+                                            exit="leave"
+                                        >
+                                            <GradientLetters
+                                                text={roleSuffixes[roleIndex]}
+                                                start={rolePrefix.length}
+                                                total={roles[roleIndex].length}
+                                                animated={!reduceMotion}
+                                            />
+                                        </motion.span>
+                                    </AnimatePresence>
+                                </motion.span>
+                                {roleEnd && (
+                                    <GradientLetters
+                                        text={roleEnd}
+                                        start={roles[roleIndex].length - roleEnd.length}
+                                        total={roles[roleIndex].length}
+                                    />
+                                )}
                             </span>
                         </h1>
                     </motion.div>
