@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, useInView, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, useInView, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 
@@ -197,6 +197,54 @@ function MockupWireframeComponent({
     );
 }
 
+// Teal -> soft white -> sky, the same colours as the old gradient, given per letter
+// so each letter can move on its own and still read as one gradient line.
+const ROLE_STOPS: [number, number, number, number][] = [
+    [94, 234, 212, 1],
+    [255, 255, 255, 0.9],
+    [56, 189, 248, 1],
+];
+function roleColor(t: number) {
+    const x = Math.min(Math.max(t, 0), 1) * (ROLE_STOPS.length - 1);
+    const i = Math.min(Math.floor(x), ROLE_STOPS.length - 2);
+    const f = x - i;
+    const [a, b] = [ROLE_STOPS[i], ROLE_STOPS[i + 1]];
+    const m = (k: number) => a[k] + (b[k] - a[k]) * f;
+    return `rgba(${Math.round(m(0))}, ${Math.round(m(1))}, ${Math.round(m(2))}, ${m(3).toFixed(2)})`;
+}
+
+const letterVariants: Variants = {
+    enter: { y: "110%", opacity: 0 },
+    show: (i: number) => ({
+        y: "0%",
+        opacity: 1,
+        transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const, delay: 0.22 + i * 0.03 },
+    }),
+    leave: (i: number) => ({
+        y: "-110%",
+        opacity: 0,
+        transition: { duration: 0.4, ease: [0.55, 0, 0.75, 0.3] as const, delay: i * 0.02 },
+    }),
+};
+
+function GradientLetters({ text, start, total, animated = false }: { text: string; start: number; total: number; animated?: boolean }) {
+    return (
+        <>
+            {Array.from(text).map((ch, i) => {
+                const color = roleColor(total > 1 ? (start + i) / (total - 1) : 0);
+                if (!animated) {
+                    return <span key={i} style={{ color }}>{ch}</span>;
+                }
+                return (
+                    <motion.span key={i} custom={i} variants={letterVariants} className="inline-block whitespace-pre" style={{ color }}>
+                        {ch}
+                    </motion.span>
+                );
+            })}
+        </>
+    );
+}
+
 function HeroGeometric({
     title1 = "Elevate Your Digital Vision",
     title2 = "Crafting Exceptional Websites",
@@ -355,16 +403,15 @@ function HeroGeometric({
                                 aria-hidden="true"
                                 className="block text-2xl sm:text-4xl md:text-5xl lg:text-[4.25rem] font-semibold pb-4 whitespace-nowrap"
                             >
-                                {/* The shared start ("UI") stays put; only the rest of the role rolls */}
-                                <motion.span layout="position" className="inline-block bg-clip-text text-transparent bg-gradient-to-r from-teal-300 to-teal-200">
-                                    {rolePrefix}
-                                </motion.span>
+                                {/* Shared parts stay still; the changing word rolls letter by letter */}
+                                {rolePrefix && <GradientLetters text={rolePrefix} start={0} total={roles[roleIndex].length} />}
                                 <motion.span
-                                    className="relative inline-block align-bottom overflow-hidden whitespace-pre pb-[0.15em] -mb-[0.15em]"
-                                    animate={{ width: suffixWidths[roleIndex] ?? "auto" }}
-                                    transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.25, 0.4, 0.25, 1] }}
+                                    className="relative inline-block align-bottom overflow-hidden whitespace-pre pb-[0.18em] -mb-[0.18em]"
+                                    initial={false}
+                                    animate={{ width: suffixWidths[roleIndex] || "auto" }}
+                                    transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.65, 0, 0.35, 1] }}
                                 >
-                                    {/* Hidden copies, used only to measure each ending's width */}
+                                    {/* Hidden copies, used only to measure each word's width */}
                                     {roleSuffixes.map((sfx, i) => (
                                         <span
                                             key={"m" + i}
@@ -378,20 +425,26 @@ function HeroGeometric({
                                     <AnimatePresence initial={false}>
                                         <motion.span
                                             key={roleIndex}
-                                            className="absolute left-0 top-0 whitespace-pre bg-clip-text text-transparent bg-gradient-to-r from-teal-200 via-white/90 to-sky-400"
-                                            initial={reduceMotion ? { opacity: 0 } : { y: "100%", opacity: 0 }}
-                                            animate={{ y: "0%", opacity: 1 }}
-                                            exit={reduceMotion ? { opacity: 0 } : { y: "-100%", opacity: 0 }}
-                                            transition={{ duration: 0.55, ease: [0.25, 0.4, 0.25, 1] }}
+                                            className="absolute left-0 top-0 whitespace-pre"
+                                            initial="enter"
+                                            animate="show"
+                                            exit="leave"
                                         >
-                                            {roleSuffixes[roleIndex]}
+                                            <GradientLetters
+                                                text={roleSuffixes[roleIndex]}
+                                                start={rolePrefix.length}
+                                                total={roles[roleIndex].length}
+                                                animated={!reduceMotion}
+                                            />
                                         </motion.span>
                                     </AnimatePresence>
                                 </motion.span>
                                 {roleEnd && (
-                                    <motion.span layout="position" className="inline-block whitespace-pre bg-clip-text text-transparent bg-gradient-to-r from-white/90 to-sky-400">
-                                        {roleEnd}
-                                    </motion.span>
+                                    <GradientLetters
+                                        text={roleEnd}
+                                        start={roles[roleIndex].length - roleEnd.length}
+                                        total={roles[roleIndex].length}
+                                    />
                                 )}
                             </span>
                         </h1>
