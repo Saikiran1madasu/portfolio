@@ -2,8 +2,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FileText, MessageCircle, Mail, Send, Linkedin, X, ExternalLink, Link2, Check, Download } from "lucide-react";
 
-// Both resumes live on the resume site; "?resume=designed" / "?resume=ats" open a clean
-// view of just that resume (no app buttons or tabs), which is what recruiters should see.
+// The resume lives on the resume site; "?resume=designed" opens a clean view of just
+// that resume (no app buttons or tabs), which is what recruiters should see.
 const RESUME_SITE = "https://saikiran1madasu.github.io/uiux-resume/";
 const resumes = [
     {
@@ -13,13 +13,6 @@ const resumes = [
         link: `${RESUME_SITE}?resume=designed`,
         // The orange designed PDF ships with the portfolio itself (public/)
         pdf: `${import.meta.env.BASE_URL}Madasu_Sai_Kiran_UX_UI_Designer_Resume.pdf`,
-    },
-    {
-        id: "ats",
-        label: "ATS resume",
-        note: "Plain version for job portals",
-        link: `${RESUME_SITE}?resume=ats`,
-        pdf: `${RESUME_SITE}Madasu_Sai_Kiran_ATS_Resume.pdf`,
     },
 ];
 
