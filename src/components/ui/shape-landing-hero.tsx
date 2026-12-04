@@ -504,14 +504,14 @@ function HeroGeometric({
     /* ---------------- Orbit: frames sit at equal gaps on one oval ---------------- */
     // `phase` is how far round the oval the whole ring of frames has travelled (1 = one lap),
     // `spread` scales the oval (small = packed at the centre), `tilt` adds a little extra turn to each frame.
-    const orbit = React.useRef({ phase: 0, spread: 1, tilt: 0, at: null as null | ((f: number) => readonly [number, number]) });
+    const orbit = React.useRef({ phase: 0, drift: 0, spread: 1, tilt: 0, at: null as null | ((f: number) => readonly [number, number]) });
     const placeFrames = React.useCallback(() => {
         const o = orbit.current;
         if (!o.at || !cardsRef.current) return;
         const anchors = cardsRef.current.querySelectorAll<HTMLElement>(".hero-anchor");
         const n = anchors.length;
         anchors.forEach((el, i) => {
-            const [x, y] = o.at!(i / n + o.phase);
+            const [x, y] = o.at!(i / n + o.phase + o.drift);
             gsap.set(el, { x: x * o.spread, y: y * o.spread, rotation: o.tilt * (i % 2 ? 1 : -1), scale: 0.35 + 0.65 * Math.min(1, (o.spread - 0.12) / 0.88) });
         });
     }, []);
@@ -532,10 +532,11 @@ function HeroGeometric({
         let idle: (() => void) | null = null;
         const startIdle = () => {
             if (reduceMotion || idle) return;
-            // Idle: only the frames glide along the oval, about two minutes a lap. Rings and text stay still.
+            // Slow glide along the oval, about two minutes a lap. It starts with the intro and never stops,
+            // so the intro spin eases straight into it. Rings and text stay still.
             const LAP = 120;
             idle = () => {
-                o.phase += gsap.ticker.deltaRatio(60) / 60 / LAP;
+                o.drift += gsap.ticker.deltaRatio(60) / 60 / LAP;
                 placeFrames();
             };
             gsap.ticker.add(idle);
@@ -552,18 +553,20 @@ function HeroGeometric({
                 return;
             }
             const anchors = gsap.utils.toArray<HTMLElement>(".hero-anchor");
-            const tl = gsap.timeline({ onComplete: startIdle });
-            o.phase = -1.6; o.spread = 0.16; o.tilt = -50;
+            const tl = gsap.timeline();
+            o.phase = -1.6; o.drift = 0; o.spread = 0.16; o.tilt = -50;
             placeFrames();
+            startIdle();
 
             // 1. The preloader's lime dot flares and fades as the frames appear around it
             tl.fromTo(dotRef.current, { opacity: 1, scale: 1 }, { opacity: 0, scale: 4, duration: 0.8, ease: "power2.out" }, 0.1);
             tl.fromTo(anchors, { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.02 }, 0.05);
             // 2. Packed at the centre, the frames spin round together...
             //    ...and keep spinning while the oval opens out to full size, slowing as they land
-            tl.to(o, { phase: 0, duration: 2.4, ease: "power2.inOut", onUpdate: placeFrames }, 0);
-            tl.to(o, { spread: 1, duration: 1.25, ease: "power3.inOut", onUpdate: placeFrames }, 0.95);
-            tl.to(o, { tilt: 0, duration: 1.4, ease: "power2.out", onUpdate: placeFrames }, 0.95);
+            // (the extra spin slows down to nothing while the steady glide carries on underneath, so there is no stop)
+            tl.to(o, { phase: 0, duration: 2.6, ease: "power2.out" }, 0);
+            tl.to(o, { spread: 1, duration: 1.25, ease: "power3.inOut" }, 0.95);
+            tl.to(o, { tilt: 0, duration: 1.4, ease: "power2.out" }, 0.95);
             // Rings open with them, without turning
             tl.fromTo(backdropRef.current, { scale: 0.12, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 1.25, ease: "power3.inOut" }, 0.95);
             // 3. Only after the frames have landed: arcs draw, then the text and the scroll button
