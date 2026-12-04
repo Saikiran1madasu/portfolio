@@ -92,7 +92,6 @@ const Preloader = ({ finishLoading, waitFor }) => {
         const measure = () => {
             const wpx = svg.current?.getBoundingClientRect().width || 1;
             u = VB.w / wpx;
-            guides.current.querySelectorAll('line').forEach((l) => l.setAttribute('stroke-dasharray', `${4 * u} ${4 * u}`));
         };
 
         const square = (p, s) => `M${p[0] - s} ${p[1] - s}h${s * 2}v${s * 2}h${-s * 2}Z`;
@@ -184,7 +183,7 @@ const Preloader = ({ finishLoading, waitFor }) => {
 
             // Artboard guides draw in first: cap height and baseline
             guides.current.querySelectorAll('line').forEach((l, n) => {
-                gsap.fromTo(l, { attr: { x2: VB.x } }, { attr: { x2: VB.x + VB.w + GW * 0.08 }, duration: 0.6, delay: n * 0.08, ease: 'power3.out' });
+                gsap.fromTo(l, { attr: { x2: -GW * 0.06 } }, { attr: { x2: GW * 1.06 }, duration: 0.6, delay: n * 0.08, ease: 'power3.out' });
             });
             gsap.fromTo(pen.current, { opacity: 0 }, { opacity: 1, duration: 0.25, delay: 0.1 });
 
@@ -239,16 +238,15 @@ const Preloader = ({ finishLoading, waitFor }) => {
         };
     }, [waitFor]);
 
-    const g0 = VB.x;
     return (
         <div ref={root} className="glitch-loader" role="status" aria-label="Loading 0%">
             <div ref={stage} className="pen-stage">
                 <div className="pen-name">
                     <svg ref={svg} className="pen-svg" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} overflow="visible" aria-hidden="true">
-                        {/* Artboard guides: cap height and baseline */}
-                        <g ref={guides} stroke="rgba(124,196,255,0.35)" strokeWidth="1" vectorEffect="non-scaling-stroke">
-                            <line x1={g0 - GW * 0.08} y1="0" x2={g0} y2="0" vectorEffect="non-scaling-stroke" />
-                            <line x1={g0 - GW * 0.08} y1={CAP} x2={g0} y2={CAP} vectorEffect="non-scaling-stroke" />
+                        {/* Solid lines exactly on the cap height (y=0) and the baseline (y=CAP) of the letters */}
+                        <g ref={guides} stroke="rgba(124,196,255,0.45)" strokeWidth="1">
+                            <line x1={-GW * 0.06} y1="0" x2={GW * 1.06} y2="0" vectorEffect="non-scaling-stroke" />
+                            <line x1={-GW * 0.06} y1={CAP} x2={GW * 1.06} y2={CAP} vectorEffect="non-scaling-stroke" />
                         </g>
                         <path ref={fillPath} fill="#fff" opacity="0" />
                         <path ref={donePath} fill="none" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
