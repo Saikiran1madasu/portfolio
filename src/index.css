@@ -442,11 +442,11 @@ body {
 .metal-face {
     /* Reflection bands: bright streak, falling into shadow, a second hard highlight, deep reflection, soft bounce */
     background:
-        radial-gradient(90% 55% at 18% 0%, rgba(255, 255, 255, 0.45), transparent 60%),
+        radial-gradient(90% 55% at 18% 0%, rgba(255, 255, 255, 0.3), transparent 60%),
         linear-gradient(162deg,
-            var(--m2) 0%, var(--m1) 9%, var(--m2) 15%, var(--m3) 26%, var(--m4) 38%,
-            var(--m3) 45%, var(--m2) 50%, var(--m3) 54%, var(--m4) 64%, var(--m5) 76%,
-            var(--m4) 86%, var(--m3) 94%, var(--m2) 100%) !important;
+            var(--m2) 0%, var(--m1) 10%, var(--m2) 17%, var(--m3) 28%, var(--m4) 40%,
+            var(--m3) 47%, var(--m2) 52%, var(--m3) 58%, var(--m4) 70%, color-mix(in srgb, var(--m4) 55%, var(--m5)) 80%,
+            var(--m4) 88%, var(--m3) 95%, var(--m2) 100%) !important;
     box-shadow:
         inset 0 2px 0 rgba(255, 255, 255, 0.7),
         inset 0 -2px 0 rgba(0, 0, 0, 0.55),
@@ -469,7 +469,7 @@ body {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.3;
+    opacity: 0.22;
     mix-blend-mode: overlay;
     background-image:
         repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 1px, rgba(0, 0, 0, 0.4) 1px 2px, rgba(255, 255, 255, 0) 2px 3px),

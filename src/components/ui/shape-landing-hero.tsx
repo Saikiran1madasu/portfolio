@@ -485,15 +485,41 @@ function HeroGeometric({
     /* ---------------- Orbit: frames sit at equal gaps on one oval ---------------- */
     // `phase` is how far round the oval the whole ring of frames has travelled (1 = one lap),
     // `spread` scales the oval (small = packed at the centre), `tilt` adds a little extra turn to each frame.
-    const orbit = React.useRef({ phase: 0, drift: 0, spread: 1, tilt: 0, fit: 1, offs: [] as number[], at: null as null | ((f: number) => readonly [number, number]) });
+    const orbit = React.useRef({
+        phase: 0, drift: 0, spread: 1, tilt: 0, fit: 1, total: 1,
+        dims: [] as { w: number; h: number; rz: number }[],
+        at: null as null | ((f: number) => readonly [number, number]),
+    });
     const placeFrames = React.useCallback(() => {
         const o = orbit.current;
-        if (!o.at || !cardsRef.current) return;
+        const at = o.at;
+        if (!at || !cardsRef.current) return;
         const anchors = cardsRef.current.querySelectorAll<HTMLElement>(".hero-anchor");
         const n = anchors.length;
+        if (!n || o.dims.length !== n) return;
+        // Equal gaps between frame EDGES as seen on screen: each frame's room on the ring is how long it is
+        // along the ring at the spot where it sits right now (a wide frame is long at the top and bottom,
+        // short on the sides), so the spacing is worked out again every frame as they glide.
+        const L = o.total;
+        const along = (i: number, f: number) => {
+            const [x1, y1] = at(f - 0.0015);
+            const [x2, y2] = at(f + 0.0015);
+            const a = Math.atan2(y2 - y1, x2 - x1) - (o.dims[i].rz * Math.PI) / 180;
+            return o.fit * (Math.abs(o.dims[i].w * Math.cos(a)) + Math.abs(o.dims[i].h * Math.sin(a)));
+        };
+        const start = o.phase + o.drift;
+        let pos = Array.from({ length: n }, (_, i) => start + i / n);
+        for (let k = 0; k < 4; k++) {
+            const fp = pos.map((f, i) => along(i, f));
+            const gap = (L - fp.reduce((s, v) => s + v, 0)) / n;
+            const next = [start];
+            for (let i = 1; i < n; i++) next.push(next[i - 1] + ((fp[i - 1] + fp[i]) / 2 + gap) / L);
+            pos = next;
+        }
+        const grow = 0.35 + 0.65 * Math.min(1, (o.spread - 0.12) / 0.88);
         anchors.forEach((el, i) => {
-            const [x, y] = o.at!((o.offs[i] ?? i / n) + o.phase + o.drift);
-            gsap.set(el, { x: x * o.spread, y: y * o.spread, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * (0.35 + 0.65 * Math.min(1, (o.spread - 0.12) / 0.88)) });
+            const [x, y] = at(pos[i]);
+            gsap.set(el, { x: x * o.spread, y: y * o.spread, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * grow });
         });
     }, []);
 
@@ -502,15 +528,11 @@ function HeroGeometric({
         if (!w) return;
         const { rx, ry } = orbitOf(w, h, tall);
         const at = arcTable(rx, ry);
-        // Equal gaps between frame edges, not centres: each frame takes up room on the ring by its size
-        // (its longer side, so it holds wherever the ring turns), and if they would crowd, all shrink a bit
-        const sizes = places.map((p) => Math.hypot(...CARD_SIZE[p.kind]) * p.s * unit);
-        const sum = sizes.reduce((a, b) => a + b, 0);
-        const fit = Math.min(1.25, (at.total * 0.48) / sum);
-        const gap = (at.total - sum * fit) / sizes.length;
-        const offs = [0];
-        for (let i = 1; i < sizes.length; i++) offs.push(offs[i - 1] + ((sizes[i - 1] + sizes[i]) / 2) * fit + gap);
-        Object.assign(orbit.current, { at, fit, offs: offs.map((d) => d / at.total) });
+        // Frame size: if the frames would crowd the ring, they all shrink a little
+        const dims = places.map((p) => ({ w: CARD_SIZE[p.kind][0] * p.s * unit, h: CARD_SIZE[p.kind][1] * p.s * unit, rz: p.rz }));
+        const sum = dims.reduce((a, d) => a + Math.hypot(d.w, d.h), 0);
+        const fit = Math.min(1.25, (at.total * 0.505) / sum);
+        Object.assign(orbit.current, { at, fit, total: at.total, dims });
         placeFrames();
     }, [w, h, tall, unit, places, placeFrames]);
 
