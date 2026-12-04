@@ -656,7 +656,7 @@ function HeroGeometric({
                 aria-hidden="true"
             />
 
-            <div className="relative z-10 flex flex-col items-center text-center px-4 sm:px-8 md:-translate-y-[4.8vh]">
+            <div className="relative z-10 flex flex-col items-center text-center px-4 sm:px-8">
                 <p className="hero-reveal opacity-0 hero-wide font-bold uppercase tracking-[0.2em] pl-[0.2em] text-base sm:text-xl md:text-[1.65rem] text-white">
                     {title1}
                 </p>
