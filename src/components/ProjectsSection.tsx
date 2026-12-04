@@ -144,6 +144,7 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
                 return {
                     // Outer rim gradient
                     outer: 'from-white/10 to-white/5',
+                    metal: 'metal--rose',
                     // Inner content gradient (Sunset: Peach/Orange bottom-left -> Blue/Grey top-right)
                     inner: 'bg-gradient-to-tr from-[#FFB4A2] via-[#E5989B]/20 to-[#6D6875]/80',
                     text: 'text-[#FFD7BA]',
@@ -152,6 +153,7 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
             case 'silver':
                 return {
                     outer: 'from-white/20 to-white/5',
+                    metal: 'metal--silver',
                     inner: 'bg-gradient-to-tr from-white/90 via-[#A0A0A0]/20 to-[#2b2b2b]/90',
                     text: 'text-white',
                     accent: 'text-black'
@@ -159,12 +161,13 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
             case 'dark':
                 return {
                     outer: 'from-white/10 to-white/5',
+                    metal: 'metal--gunmetal',
                     inner: 'bg-gradient-to-tr from-[#2b2b2b] via-[#1a1a1a] to-black',
                     text: 'text-neutral-400',
                     accent: 'text-white'
                 };
             default:
-                return { outer: '', inner: '', text: '', accent: '' };
+                return { outer: '', metal: '', inner: '', text: '', accent: '' };
         }
     };
 
@@ -180,10 +183,13 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
             onHoverStart={() => setIsHovered(true)}
             onHoverEnd={() => setIsHovered(false)}
             onClick={() => setIsHovered(!isHovered)}
-            className={`relative p-1.5 rounded-[48px] bg-gradient-to-b ${themeStyle.outer} backdrop-blur-xl shadow-2xl overflow-hidden min-h-[400px] md:min-h-[500px] flex flex-col group cursor-pointer`}
+            className={`metal-card ${themeStyle.metal} relative p-1.5 rounded-[48px] bg-gradient-to-b ${themeStyle.outer} backdrop-blur-xl shadow-2xl overflow-hidden min-h-[400px] md:min-h-[500px] flex flex-col group cursor-pointer`}
         >
             {/* Inner Content Container */}
-            <div className={`relative w-full h-full flex-grow rounded-[42px] p-6 md:p-8 flex flex-col justify-center overflow-hidden border border-white/10 ${themeStyle.inner} backdrop-blur-2xl transition-all duration-500`}>
+            <div className={`metal-face relative w-full h-full flex-grow rounded-[42px] p-6 md:p-8 flex flex-col justify-center overflow-hidden border border-white/10 ${themeStyle.inner} backdrop-blur-2xl transition-all duration-500`}>
+                {/* Brushed grain, polished sheen and a light sweep on hover */}
+                <div className="metal-brush" aria-hidden="true" />
+                <div className="metal-sheen" aria-hidden="true" />
 
                 {/* Background Glow */}
                 {stat.theme !== 'dark' && (
