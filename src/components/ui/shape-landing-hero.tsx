@@ -506,7 +506,7 @@ function HeroGeometric({
         // (its longer side, so it holds wherever the ring turns), and if they would crowd, all shrink a bit
         const sizes = places.map((p) => Math.hypot(...CARD_SIZE[p.kind]) * p.s * unit);
         const sum = sizes.reduce((a, b) => a + b, 0);
-        const fit = Math.min(1.25, (at.total * 0.52) / sum);
+        const fit = Math.min(1.25, (at.total * 0.48) / sum);
         const gap = (at.total - sum * fit) / sizes.length;
         const offs = [0];
         for (let i = 1; i < sizes.length; i++) offs.push(offs[i - 1] + ((sizes[i - 1] + sizes[i]) / 2) * fit + gap);
