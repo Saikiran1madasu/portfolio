@@ -3,6 +3,10 @@
 @theme {
     --font-sans: 'Outfit', sans-serif;
     --font-cursive: 'Dancing Script', cursive;
+    /* Design system: black canvas, white type, lime + blue neon accents */
+    --color-ink: #050506;
+    --color-neon: #c8ff3d;
+    --color-neon-blue: #7cc4ff;
 }
 
 :root {
@@ -11,7 +15,7 @@
     font-weight: 400;
     color-scheme: dark;
     color: rgba(255, 255, 255, 0.87);
-    background-color: #000000;
+    background-color: #050506;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -88,7 +92,7 @@ body {
 .preloader-emoji-dynamic {
     /* No default top/left here, JS handles it. */
     font-size: 60px;
-    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+    filter: drop-shadow(0 0 10px rgba(200, 255, 61, 0.45));
     pointer-events: none;
     /* Prevent interference */
     z-index: 60;
@@ -168,4 +172,64 @@ body {
 
 .animate-slow-pan {
     animation: slow-pan 20s ease-in-out infinite;
+}
+
+/* ---------- Home hero (wireframe constellation) ---------- */
+.hero-wide {
+    font-family: 'Archivo', var(--font-sans);
+    font-stretch: 125%;
+}
+
+.hero-headline {
+    font-family: 'Archivo', var(--font-sans);
+    font-stretch: 118%;
+    font-size: clamp(1.6rem, 7.1vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+    .hero-headline {
+        font-size: clamp(2.6rem, 4.55vw, 5.2rem);
+        line-height: 1.05;
+    }
+}
+
+.hero-headline .hl {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 45%, #b9b9b9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.12));
+}
+
+.hero-card {
+    animation: hero-float var(--dur, 9s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes hero-float {
+    from {
+        translate: 0 -6px;
+    }
+    to {
+        translate: 0 8px;
+    }
+}
+
+.hero-dash {
+    animation: hero-dash 50s linear infinite;
+}
+
+@keyframes hero-dash {
+    to {
+        stroke-dashoffset: -400;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-card,
+    .hero-dash {
+        animation: none;
+    }
 }

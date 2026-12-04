@@ -181,7 +181,7 @@ export default function ProjectDetailPage() {
 
     if (!project) {
         return (
-            <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+            <div className="min-h-screen bg-[#050506] flex items-center justify-center">
                 <div className="text-center">
                     <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl font-bold text-white mb-4">
                         Project Not Found
@@ -212,7 +212,7 @@ export default function ProjectDetailPage() {
     const iconSize = { sm: 48, md: 60, lg: 72 };
 
     return (
-        <div ref={pageRef} className="min-h-screen bg-[#0a0a0a] overflow-x-hidden">
+        <div ref={pageRef} className="min-h-screen bg-[#050506] overflow-x-hidden">
             <GrainOverlay />
             <DotPattern />
 
@@ -235,7 +235,7 @@ export default function ProjectDetailPage() {
                 className="relative min-h-screen flex flex-col items-center justify-center px-4 pt-20 overflow-hidden"
             >
                 {/* Gradient background overlays */}
-                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/[0.03] via-transparent to-rose-500/[0.03] blur-3xl pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-br from-neon/[0.03] via-transparent to-neon-blue/[0.03] blur-3xl pointer-events-none" />
 
                 {/* Subtle ambient glow */}
                 <motion.div
@@ -265,7 +265,7 @@ export default function ProjectDetailPage() {
                 </div>
 
                 {/* Top/bottom depth gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-[#0a0a0a]/80 pointer-events-none z-[2]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-transparent to-[#050506]/80 pointer-events-none z-[2]" />
 
                 {/* Content */}
                 <motion.div

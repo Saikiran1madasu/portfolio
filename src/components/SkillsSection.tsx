@@ -80,7 +80,7 @@ export default function SkillsSection() {
     const d = w && lineH ? curvyPath(w, lineH, skills.length) : "";
 
     return (
-        <section className="bg-[#0a0a0a] relative overflow-hidden text-white py-16 md:py-24" id="skills">
+        <section className="bg-[#050506] relative overflow-hidden text-white py-16 md:py-24" id="skills">
             <div ref={containerRef} className="w-full max-w-[600px] mx-auto relative px-4 sm:px-0">
                 {d && (
                     <svg
@@ -103,8 +103,8 @@ export default function SkillsSection() {
                         />
                         <defs>
                             <linearGradient id="skills-line" x1="0" y1="0" x2="0" y2={lineH} gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stopColor="#fbbf24" />
-                                <stop offset="100%" stopColor="#f97316" />
+                                <stop offset="0%" stopColor="#c8ff3d" />
+                                <stop offset="100%" stopColor="#7cc4ff" />
                             </linearGradient>
                         </defs>
                     </svg>
@@ -117,8 +117,8 @@ export default function SkillsSection() {
                     viewport={{ once: true }}
                     className="relative z-10 mb-16 md:mb-20 text-center"
                 >
-                    <h2 className="inline-block bg-[#0a0a0a] px-3 text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">Skills</h2>
-                    <div data-skill-start className="w-20 h-1 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full mx-auto" />
+                    <h2 className="inline-block bg-[#050506] px-3 text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">Skills</h2>
+                    <div data-skill-start className="w-20 h-1 bg-gradient-to-r from-neon to-neon-blue rounded-full mx-auto" />
                 </motion.div>
 
                 {/* gap leaves room for the curve to show between cards, on phones too */}
@@ -142,9 +142,9 @@ function SkillCard({ skill, index }: { skill: typeof skills[0]; index: number })
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="group relative p-5 sm:p-6 md:p-10 rounded-2xl bg-white/5 backdrop-blur-md border border-orange-500/30 shadow-[0_0_15px_rgba(249,115,22,0.15)] overflow-hidden"
+            className="group relative p-5 sm:p-6 md:p-10 rounded-2xl bg-white/5 backdrop-blur-md border border-neon/30 shadow-[0_0_15px_rgba(200,255,61,0.12)] overflow-hidden"
         >
-            <span className="block font-mono text-xs text-orange-300/60 mb-2">{String(index + 1).padStart(2, "0")}</span>
+            <span className="block font-mono text-xs text-neon/60 mb-2">{String(index + 1).padStart(2, "0")}</span>
             <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">{skill.title}</h3>
             <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">{skill.description}</p>
         </motion.div>

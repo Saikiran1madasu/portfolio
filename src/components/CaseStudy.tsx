@@ -212,7 +212,7 @@ function StickyNotes({ items, color }: { items: string[]; color: string }) {
                     style={{ background: `linear-gradient(160deg, ${color}38, ${color}14)`, border: `1px solid ${color}40` }}
                 >
                     {/* folded corner */}
-                    <span className="absolute top-0 right-0 size-6 rounded-bl-lg" style={{ background: `linear-gradient(225deg, #0a0a0a 50%, ${color}55 50%)` }} />
+                    <span className="absolute top-0 right-0 size-6 rounded-bl-lg" style={{ background: `linear-gradient(225deg, #050506 50%, ${color}55 50%)` }} />
                     <span className="font-mono text-xs" style={{ color }}>{String(i + 1).padStart(2, '0')}</span>
                     <p className="text-white font-semibold text-sm md:text-lg leading-tight">{p}</p>
                 </motion.div>
@@ -291,9 +291,9 @@ function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
                         </ul>
                     </div>
                     <div className="rounded-2xl bg-white/[0.03] p-5">
-                        <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-rose-300/80"><AlertCircle className="size-3.5" /> Frustrations</p>
+                        <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-neon-blue/80"><AlertCircle className="size-3.5" /> Frustrations</p>
                         <ul className="space-y-2.5 text-white/65 text-sm leading-relaxed">
-                            {persona.painPoints.map((p, i) => <li key={i} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-rose-300/50" />{p}</li>)}
+                            {persona.painPoints.map((p, i) => <li key={i} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-neon-blue/50" />{p}</li>)}
                         </ul>
                     </div>
                 </div>
@@ -349,7 +349,7 @@ function Swatch({ hex }: { hex: string }) {
         >
             <div className="h-32 w-24 md:h-40 md:w-28 rounded-2xl border border-white/10 transition-transform duration-500 group-hover:-translate-y-1.5" style={{ background: hex }} />
             <p className="mt-3 flex items-center gap-1.5 font-mono text-xs text-white/60">
-                {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 opacity-0 group-hover:opacity-60 transition-opacity" />}
+                {copied ? <Check className="size-3 text-neon" /> : <Copy className="size-3 opacity-0 group-hover:opacity-60 transition-opacity" />}
                 {copied ? 'Copied' : hex}
             </p>
         </button>
@@ -583,8 +583,8 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                                     transition={{ ...reveal.transition, delay: i * 0.06 }}
                                     className="grid md:grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)] gap-2 md:gap-6 items-start px-6 md:px-8 py-6"
                                 >
-                                    <p className="flex items-start gap-3 text-rose-200/80 font-medium">
-                                        <AlertCircle className="size-4 shrink-0 mt-1 text-rose-300/70" />
+                                    <p className="flex items-start gap-3 text-neon-blue/80 font-medium">
+                                        <AlertCircle className="size-4 shrink-0 mt-1 text-neon-blue/70" />
                                         {s.problem}
                                     </p>
                                     <ArrowRight className="hidden md:block size-5 mt-0.5" style={{ color: c }} />
@@ -628,7 +628,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                 <section className="relative max-w-6xl mx-auto px-4 md:px-8 py-16 md:py-24">
                     <button onClick={() => navigate(`/project/${next.slug}`)} className="group relative w-full text-left cursor-pointer rounded-3xl border border-white/[0.08] overflow-hidden">
                         <img src={next.detailImage} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-35 group-hover:scale-105 transition-all duration-700" />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#050506] via-[#050506]/80 to-transparent" />
                         <div className="relative flex items-center justify-between gap-6 p-8 md:p-14">
                             <div>
                                 <p className="text-xs uppercase tracking-[0.3em] text-white/50 mb-4">Next project</p>

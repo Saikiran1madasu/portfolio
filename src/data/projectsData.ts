@@ -23,7 +23,7 @@ const projectsData: ProjectData[] = [
             'A comprehensive educational platform designed to empower learners with intuitive UI and seamless learning experiences.',
         detailImage: imgEdguru,
         tags: ['UI/UX Design', 'Education', 'Web App'],
-        color: '#eab308',
+        color: '#c8ff3d',
     },
     {
         slug: 'rummy',
@@ -33,7 +33,7 @@ const projectsData: ProjectData[] = [
             'A visually engaging card game application with smooth interactions and a polished gaming experience.',
         detailImage: imgRummy,
         tags: ['UI/UX Design', 'Gaming', 'Web App'],
-        color: '#22c55e',
+        color: '#7cc4ff',
     },
     {
         slug: 'stream',
@@ -43,7 +43,7 @@ const projectsData: ProjectData[] = [
             'A modern streaming platform interface crafted for effortless content discovery and immersive viewing.',
         detailImage: imgStream,
         tags: ['UI/UX Design', 'Entertainment', 'Mobile App'],
-        color: '#38bdf8',
+        color: '#c8ff3d',
     },
     {
         slug: 'weather',
@@ -53,7 +53,7 @@ const projectsData: ProjectData[] = [
             'A clean and intuitive weather application with real-time data visualization and beautiful atmospheric design.',
         detailImage: imgWeather,
         tags: ['UI/UX Design', 'Utility', 'Mobile App'],
-        color: '#8CDFE7',
+        color: '#7cc4ff',
     },
     {
         slug: 'ai',

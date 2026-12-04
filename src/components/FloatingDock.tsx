@@ -26,10 +26,10 @@ function ResumeRow({ resume }: { resume: (typeof resumes)[number] }) {
         }
         setTimeout(() => setCopied(false), 1800);
     };
-    const action = "inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-orange-400/60 hover:text-white transition-colors";
+    const action = "inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:border-neon/60 hover:text-white transition-colors";
     return (
         <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[0.04] transition-colors">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-orange-400/30 bg-orange-500/10 text-orange-300">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-neon/30 bg-neon/10 text-neon">
                 <FileText className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
@@ -41,7 +41,7 @@ function ResumeRow({ resume }: { resume: (typeof resumes)[number] }) {
                     <a href={resume.pdf} target="_blank" rel="noopener noreferrer" className={action}>
                         <Download className="size-3" /> PDF
                     </a>
-                    <button type="button" onClick={copy} className={`${action} cursor-pointer ${copied ? "border-emerald-400/60 text-emerald-300" : ""}`}>
+                    <button type="button" onClick={copy} className={`${action} cursor-pointer ${copied ? "border-neon/60 text-neon" : ""}`}>
                         {copied ? <Check className="size-3" /> : <Link2 className="size-3" />}
                         {copied ? "Copied!" : "Copy link"}
                     </button>
@@ -95,7 +95,7 @@ export default function FloatingDock() {
                         className="mb-2 w-[310px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
                     >
                         <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
-                            <span className="text-[10px] uppercase tracking-[0.25em] text-orange-300/80">Resume</span>
+                            <span className="text-[10px] uppercase tracking-[0.25em] text-neon/80">Resume</span>
                             <button type="button" onClick={() => setIsResumeOpen(false)} aria-label="Close" className="text-white/40 hover:text-white cursor-pointer">
                                 <X className="size-3.5" />
                             </button>
@@ -116,7 +116,7 @@ export default function FloatingDock() {
                         className="mb-2 w-[310px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
                     >
                         <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
-                            <span className="text-[10px] uppercase tracking-[0.25em] text-orange-300/80">Contact</span>
+                            <span className="text-[10px] uppercase tracking-[0.25em] text-neon/80">Contact</span>
                             <button type="button" onClick={() => setIsContactOpen(false)} aria-label="Close" className="text-white/40 hover:text-white cursor-pointer">
                                 <X className="size-3.5" />
                             </button>
@@ -133,7 +133,7 @@ export default function FloatingDock() {
                                     {option.icon}
                                 </span>
                                 <span className="flex-1 text-sm font-medium text-white">{option.label}</span>
-                                <ArrowUpRight className="size-4 shrink-0 text-white/30 group-hover:text-orange-300 transition-colors" />
+                                <ArrowUpRight className="size-4 shrink-0 text-white/30 group-hover:text-neon transition-colors" />
                             </a>
                         ))}
                     </motion.div>
@@ -150,8 +150,8 @@ export default function FloatingDock() {
                     title="Resume"
                     aria-expanded={isResumeOpen}
                 >
-                    <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <FileText className="size-5 text-white/90 group-hover:text-blue-300 transition-colors" fill="currentColor" fillOpacity={0.2} />
+                    <div className="absolute inset-0 bg-gradient-to-r from-neon/10 to-neon-blue/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <FileText className="size-5 text-white/90 group-hover:text-neon-blue transition-colors" fill="currentColor" fillOpacity={0.2} />
                     <span className="text-[9px] font-medium text-white/80 group-hover:text-white transition-colors">Resume</span>
                 </button>
 
@@ -165,11 +165,11 @@ export default function FloatingDock() {
                     className={`flex flex-col items-center justify-center gap-0.5 p-2 rounded-full transition-all group relative overflow-hidden min-w-[50px] ${isContactOpen ? 'bg-white/10' : 'hover:bg-white/5'}`}
                     title="Contact"
                 >
-                    <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-neon/10 to-neon-blue/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                     {isContactOpen ? (
                         <X className="size-5 text-white/90 group-hover:text-red-300 transition-colors" />
                     ) : (
-                        <MessageCircle className="size-5 text-white/90 group-hover:text-green-300 transition-colors" fill="currentColor" fillOpacity={0.2} />
+                        <MessageCircle className="size-5 text-white/90 group-hover:text-neon transition-colors" fill="currentColor" fillOpacity={0.2} />
                     )}
                     <span className="text-[9px] font-medium text-white/80 group-hover:text-white transition-colors">Contact</span>
 

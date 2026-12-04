@@ -54,10 +54,10 @@ function HomePage() {
                         className="w-full relative"
                     >
                         <HeroGeometric
-                            title1="Madasu Sai Kiran"
+                            title1="Sai Kiran"
                             title2={["UI/UX Designer", "Full Stack Designer"]}
                         />
-                        <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
+                        <Suspense fallback={<div className="min-h-screen bg-[#050506]" />}>
                             <FadeInWrapper><AboutSection2 /></FadeInWrapper>
                             <FadeInWrapper><SkillsSection /></FadeInWrapper>
                             {/* Case studies first: they're the strongest evidence of the work */}
@@ -87,7 +87,7 @@ function App() {
                     <Route
                         path="/project/:slug"
                         element={
-                            <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
+                            <Suspense fallback={<div className="min-h-screen bg-[#050506]" />}>
                                 <ProjectDetailPage />
                             </Suspense>
                         }

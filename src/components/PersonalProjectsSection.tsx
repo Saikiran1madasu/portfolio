@@ -22,7 +22,7 @@ export default function PersonalProjectsSection() {
     }, [navigate]);
 
     return (
-        <section id="case-studies" ref={sectionRef} className="bg-[#0a0a0a] min-h-[600px] md:min-h-[800px] py-10 relative overflow-hidden flex flex-col items-center justify-center">
+        <section id="case-studies" ref={sectionRef} className="bg-[#050506] min-h-[600px] md:min-h-[800px] py-10 relative overflow-hidden flex flex-col items-center justify-center">
 
             {/* Header */}
             <div className="mb-10 text-center relative z-10 px-4">
@@ -39,7 +39,7 @@ export default function PersonalProjectsSection() {
                             text="Studies"
                             speed={40}
                             maxIterations={15}
-                            className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-500"
+                            className="text-transparent bg-clip-text bg-gradient-to-r from-neon to-neon-blue"
                             parentClassName="inline-block"
                             animateOn="view"
                         />

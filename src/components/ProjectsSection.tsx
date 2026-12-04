@@ -29,11 +29,11 @@ const stats = [
 
 export default function ProjectsSection() {
     return (
-        <section className="bg-[#0a0a0a] text-white py-24 sm:py-32 relative overflow-hidden" id="projects">
+        <section className="bg-[#050506] text-white py-24 sm:py-32 relative overflow-hidden" id="projects">
             {/* Background Ambience */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] bg-orange-900/10 rounded-full blur-[100px]" />
-                <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[100px]" />
+                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] bg-neon/[0.06] rounded-full blur-[100px]" />
+                <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] bg-neon-blue/[0.07] rounded-full blur-[100px]" />
             </div>
 
             <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -54,7 +54,7 @@ export default function ProjectsSection() {
                                     text="Measurable"
                                     speed={40}
                                     maxIterations={15}
-                                    className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-500"
+                                    className="text-transparent bg-clip-text bg-gradient-to-r from-neon to-neon-blue"
                                     parentClassName="inline-block"
                                     animateOn="view"
                                 />
@@ -62,7 +62,7 @@ export default function ProjectsSection() {
                                     text="Impact"
                                     speed={40}
                                     maxIterations={15}
-                                    className="text-orange-300"
+                                    className="text-neon"
                                     parentClassName="inline-block"
                                     animateOn="view"
                                 />
@@ -80,12 +80,12 @@ export default function ProjectsSection() {
                         >
                             {/* Same double-glass look as the stat cards */}
                             <div className="relative flex flex-col gap-5 overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-tr from-[#2b1a10] via-[#151210] to-[#0d0d0d] p-6 sm:flex-row sm:items-center md:p-7">
-                                <div className="pointer-events-none absolute -left-10 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-[60px] transition-opacity duration-500 group-hover:opacity-80" />
-                                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl border border-orange-400/30 bg-gradient-to-br from-orange-400/25 to-orange-600/5">
-                                    <Lock className="size-6 text-orange-300" aria-hidden />
+                                <div className="pointer-events-none absolute -left-10 -top-16 h-48 w-48 rounded-full bg-neon/20 blur-[60px] transition-opacity duration-500 group-hover:opacity-80" />
+                                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl border border-neon/30 bg-gradient-to-br from-neon/20 to-neon/5">
+                                    <Lock className="size-6 text-neon" aria-hidden />
                                 </div>
                                 <div className="relative flex-1">
-                                    <span className="mb-2 inline-block rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-orange-300">
+                                    <span className="mb-2 inline-block rounded-full border border-neon/30 bg-neon/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-neon">
                                         Under NDA
                                     </span>
                                     <p className="text-sm leading-relaxed text-white/70 md:text-base">
@@ -96,7 +96,7 @@ export default function ProjectsSection() {
                                 </div>
                                 <a
                                     href="mailto:saikiran123.madasu@gmail.com"
-                                    className="relative shrink-0 self-start rounded-full bg-gradient-to-r from-amber-300 to-orange-500 px-5 py-3 text-sm font-semibold text-black transition-transform duration-200 hover:-translate-y-0.5 sm:self-center"
+                                    className="relative shrink-0 self-start rounded-full bg-gradient-to-r from-neon to-neon-blue px-5 py-3 text-sm font-semibold text-black transition-transform duration-200 hover:-translate-y-0.5 sm:self-center"
                                 >
                                     Let&apos;s talk →
                                 </a>
