@@ -486,34 +486,43 @@ function HeroGeometric({
                 return;
             }
             const anchors = gsap.utils.toArray<HTMLElement>(".hero-anchor");
-            const out = "expo.out";
-            const spin = "power3.inOut";
+            // Spiral vortex: rings and frames spin the whole time they open out from the dot,
+            // fast at first and slowing as they land
+            const TURNS = -630; // about 1.75 turns
+            const SPIN = 2.1;
+            const vortex = "power3.out";
             const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
 
             // 1. The preloader's lime dot flares and fades
-            tl.fromTo(dotRef.current, { opacity: 1, scale: 1 }, { opacity: 0, scale: 4, duration: 0.8, ease: "power2.out" }, 0.25);
-            // 2. Rings start as a tight circle, spin and open out
+            tl.fromTo(dotRef.current, { opacity: 1, scale: 1 }, { opacity: 0, scale: 4, duration: 0.8, ease: "power2.out" }, 0.1);
+            // 2. Rings: a tight spinning circle that keeps turning while it widens
             tl.fromTo(
                 backdropRef.current,
-                { scale: 0.08, rotation: -70, opacity: 0, transformOrigin: "50% 50%" },
-                { scale: 1, rotation: 0, opacity: 1, duration: 1.5, ease: spin },
+                { scale: 0.06, rotation: TURNS, opacity: 0, transformOrigin: "50% 50%" },
+                { scale: 1, rotation: 0, opacity: 1, duration: SPIN, ease: vortex },
                 0
             );
-            // 3. Frames packed at the centre: the whole layer turns while each frame flies to its spot
-            tl.fromTo(cardsRef.current, { rotation: -95, transformOrigin: "50% 50%" }, { rotation: 0, duration: 1.6, ease: spin }, 0);
-            tl.fromTo(anchors, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.1);
+            tl.to(backdropRef.current, { opacity: 1, duration: 0.3, ease: "none" }, 0);
+            // 3. Frames: the whole layer spins with the rings while each frame travels out from the centre,
+            //    so together they trace a spiral
+            tl.fromTo(cardsRef.current, { rotation: TURNS, transformOrigin: "50% 50%" }, { rotation: 0, duration: SPIN, ease: vortex }, 0);
+            tl.fromTo(anchors, { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.015 }, 0.05);
             tl.fromTo(
                 anchors,
-                { x: (_i: number, el: HTMLElement) => +(el.dataset.dx || 0), y: (_i: number, el: HTMLElement) => +(el.dataset.dy || 0), scale: 0.28 },
-                { x: 0, y: 0, scale: 1, duration: 1.05, ease: out, stagger: 0.03 },
-                0.4
+                {
+                    x: (_i: number, el: HTMLElement) => +(el.dataset.dx || 0),
+                    y: (_i: number, el: HTMLElement) => +(el.dataset.dy || 0),
+                    scale: 0.3,
+                },
+                { x: 0, y: 0, scale: 1, duration: SPIN - 0.2, ease: vortex, stagger: 0.02 },
+                0.05
             );
-            // 4. Neon arcs draw themselves along the rings
-            tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power3.out" }, 1.1);
+            // 4. Neon arcs draw themselves once the spin has slowed
+            tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power3.out" }, 1.3);
             // 5. Text rises in, one line after another
-            tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 1.2);
+            tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 1.45);
             // 6. Scroll button
-            tl.fromTo(".hero-scroll", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 2.0);
+            tl.fromTo(".hero-scroll", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 2.2);
         }, heroRef);
         return () => {
             ctx.revert();
