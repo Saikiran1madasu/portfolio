@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import gsap from "gsap";
 import { useLenis } from "lenis/react";
 import { ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -220,23 +220,17 @@ const TALL: Place[] = [
 
 const GLOW_RGB: Record<"lime" | "sky", string> = { lime: "200,255,61", sky: "124,196,255" };
 
-function HeroCard({ p, unit, index, w, h, intro }: { p: Place; unit: number; index: number; w: number; h: number; intro: boolean }) {
+function HeroCard({ p, unit, index, w, h }: { p: Place; unit: number; index: number; w: number; h: number }) {
     const [cw, ch] = CARD_SIZE[p.kind];
     const radius = p.kind === "phone" ? 22 : 12;
     const rgb = p.glow ? GLOW_RGB[p.glow] : null;
     return (
         // Anchor at the card's spot. During the intro it starts packed at the centre and flies out.
-        <motion.div
-            className="absolute h-0 w-0"
+        <div
+            className="hero-anchor absolute h-0 w-0"
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
-            initial={intro ? { x: ((50 - p.x) / 100) * w, y: ((50 - p.y) / 100) * h, scale: 0.28, opacity: 0 } : false}
-            animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
-            transition={{
-                x: { duration: 1.05, delay: 0.4 + index * 0.03, ease: [0.16, 1, 0.3, 1] },
-                y: { duration: 1.05, delay: 0.4 + index * 0.03, ease: [0.16, 1, 0.3, 1] },
-                scale: { duration: 1.05, delay: 0.4 + index * 0.03, ease: [0.16, 1, 0.3, 1] },
-                opacity: { duration: 0.35, delay: 0.1 },
-            }}
+            data-dx={((50 - p.x) / 100) * w}
+            data-dy={((50 - p.y) / 100) * h}
         >
         <div
             className="absolute"
@@ -298,7 +292,7 @@ function HeroCard({ p, unit, index, w, h, intro }: { p: Place; unit: number; ind
                 )}
             </div>
         </div>
-        </motion.div>
+        </div>
     );
 }
 
@@ -431,12 +425,25 @@ function useSize(ref: React.RefObject<HTMLElement | null>) {
 /* ------------------------------------------------------------------ */
 /*  Hero                                                               */
 /* ------------------------------------------------------------------ */
+function useReducedMotion() {
+    const [reduce, setReduce] = React.useState(
+        () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    React.useEffect(() => {
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const on = () => setReduce(mq.matches);
+        mq.addEventListener("change", on);
+        return () => mq.removeEventListener("change", on);
+    }, []);
+    return reduce;
+}
+
 function HeroGeometric({
     title1 = "Sai Kiran",
     title2 = ["UI/UX Designer", "Full Stack Designer"],
 }: {
     title1?: string;
-    /** The role; when a list is given, the first entry is shown */
+    /** The role; when a list is given, the entries take turns */
     title2?: string | string[];
 }) {
     const roles = Array.isArray(title2) ? title2 : [title2];
@@ -444,24 +451,15 @@ function HeroGeometric({
     const tails = roles.map((r) => r.slice(r.lastIndexOf(" ") + 1));
     const roleTail = tails.every((t) => t === tails[0]) && roles[0].includes(" ") ? tails[0] : "";
     const leads = roles.map((r) => (roleTail ? r.slice(0, r.length - roleTail.length).trim() : r));
-    const [roleIndex, setRoleIndex] = React.useState(0);
-    const leadRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
-    const [leadWidths, setLeadWidths] = React.useState<number[]>([]);
-    React.useLayoutEffect(() => {
-        const measure = () => setLeadWidths(leadRefs.current.map((el) => (el ? el.scrollWidth : 0)));
-        measure();
-        document.fonts?.ready.then(measure);
-        window.addEventListener("resize", measure);
-        return () => window.removeEventListener("resize", measure);
-    }, [leads.length]);
-    React.useEffect(() => {
-        if (roles.length < 2) return;
-        const id = window.setInterval(() => setRoleIndex((i) => (i + 1) % roles.length), 2800);
-        return () => window.clearInterval(id);
-    }, [roles.length]);
 
-    const reduceMotion = !!useReducedMotion();
+    const reduceMotion = useReducedMotion();
     const heroRef = React.useRef<HTMLElement>(null);
+    const backdropRef = React.useRef<HTMLDivElement>(null);
+    const cardsRef = React.useRef<HTMLDivElement>(null);
+    const dotRef = React.useRef<HTMLSpanElement>(null);
+    const roleBoxRef = React.useRef<HTMLSpanElement>(null);
+    const leadRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
+    const introDone = React.useRef(false);
     const { w, h } = useSize(heroRef);
     const tall = w > 0 && w / h < 1.15;
     const unit = tall ? Math.min(w / 640, 1) : Math.min(w / 1672, h / 900) * 1.02;
@@ -474,14 +472,103 @@ function HeroGeometric({
         else window.scrollTo({ top: target, behavior: "smooth" });
     };
 
-    const fadeUp: Variants = {
-        hidden: { opacity: 0, y: 22 },
-        show: (i: number) => ({
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.8, delay: (reduceMotion ? 0.1 : 1.2) + i * 0.12, ease: [0.25, 0.4, 0.25, 1] },
-        }),
-    };
+    /* ---------------- Intro timeline (runs once, after the cards exist) ---------------- */
+    React.useLayoutEffect(() => {
+        if (w === 0 || introDone.current || !heroRef.current) return;
+        introDone.current = true;
+        const ctx = gsap.context(() => {
+            const arcs = gsap.utils.toArray<SVGPathElement>(".hero-arc");
+            const reveal = gsap.utils.toArray<HTMLElement>(".hero-reveal");
+            if (reduceMotion) {
+                gsap.set(arcs, { strokeDashoffset: 0 });
+                gsap.fromTo(reveal, { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05 });
+                gsap.fromTo(".hero-scroll", { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.3 });
+                return;
+            }
+            const anchors = gsap.utils.toArray<HTMLElement>(".hero-anchor");
+            const out = "expo.out";
+            const spin = "power3.inOut";
+            const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
+
+            // 1. The preloader's lime dot flares and fades
+            tl.fromTo(dotRef.current, { opacity: 1, scale: 1 }, { opacity: 0, scale: 4, duration: 0.8, ease: "power2.out" }, 0.25);
+            // 2. Rings start as a tight circle, spin and open out
+            tl.fromTo(
+                backdropRef.current,
+                { scale: 0.08, rotation: -70, opacity: 0, transformOrigin: "50% 50%" },
+                { scale: 1, rotation: 0, opacity: 1, duration: 1.5, ease: spin },
+                0
+            );
+            // 3. Frames packed at the centre: the whole layer turns while each frame flies to its spot
+            tl.fromTo(cardsRef.current, { rotation: -95, transformOrigin: "50% 50%" }, { rotation: 0, duration: 1.6, ease: spin }, 0);
+            tl.fromTo(anchors, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.1);
+            tl.fromTo(
+                anchors,
+                { x: (_i: number, el: HTMLElement) => +(el.dataset.dx || 0), y: (_i: number, el: HTMLElement) => +(el.dataset.dy || 0), scale: 0.28 },
+                { x: 0, y: 0, scale: 1, duration: 1.05, ease: out, stagger: 0.03 },
+                0.4
+            );
+            // 4. Neon arcs draw themselves along the rings
+            tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power3.out" }, 1.1);
+            // 5. Text rises in, one line after another
+            tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 1.2);
+            // 6. Scroll button
+            tl.fromTo(".hero-scroll", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 2.0);
+        }, heroRef);
+        return () => {
+            ctx.revert();
+            introDone.current = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [w > 0]);
+
+    // Gentle bob on the scroll arrow
+    React.useEffect(() => {
+        if (reduceMotion) return;
+        const t = gsap.to(".hero-scroll-arrow", { y: 4, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        return () => { t.kill(); };
+    }, [reduceMotion]);
+
+    /* ---------------- Role swap: "UI/UX" <-> "Full Stack" ---------------- */
+    React.useLayoutEffect(() => {
+        const box = roleBoxRef.current;
+        if (!box) return;
+        const widths = () => leadRefs.current.map((el) => (el ? el.scrollWidth : 0));
+        // Start state: first role visible, others parked below
+        leadRefs.current.forEach((el, i) => {
+            if (el) gsap.set(el.children, { yPercent: i === 0 ? 0 : 115, opacity: i === 0 ? 1 : 0 });
+        });
+        gsap.set(box, { width: widths()[0] || "auto" });
+        let index = 0;
+        const fit = () => gsap.set(box, { width: widths()[index] || "auto" });
+        document.fonts?.ready.then(fit);
+        window.addEventListener("resize", fit);
+        if (roles.length < 2) return () => window.removeEventListener("resize", fit);
+
+        const id = window.setInterval(() => {
+            const prev = leadRefs.current[index];
+            index = (index + 1) % roles.length;
+            const next = leadRefs.current[index];
+            if (!prev || !next) return;
+            if (reduceMotion) {
+                gsap.set(prev.children, { opacity: 0 });
+                gsap.set(next.children, { yPercent: 0, opacity: 1 });
+                fit();
+                return;
+            }
+            gsap.to(prev.children, { yPercent: -115, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.025 });
+            gsap.fromTo(
+                next.children,
+                { yPercent: 115, opacity: 0 },
+                { yPercent: 0, opacity: 1, duration: 0.5, ease: "power3.out", stagger: 0.025, delay: 0.18 }
+            );
+            gsap.to(box, { width: widths()[index], duration: 0.55, ease: "power2.inOut" });
+        }, 2800);
+        return () => {
+            window.clearInterval(id);
+            window.removeEventListener("resize", fit);
+        };
+    }, [roles.length, reduceMotion]);
 
     return (
         <section
@@ -490,36 +577,24 @@ function HeroGeometric({
             className="relative w-full min-h-[100svh] flex items-center justify-center overflow-hidden bg-black text-white"
         >
             {/* Intro: rings start as a tight circle, spin a quarter turn and open out */}
-            <motion.div
-                className="absolute inset-0 z-[1]"
-                initial={reduceMotion ? false : { scale: 0.08, rotate: -70, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                transition={{ duration: 1.5, ease: [0.65, 0, 0.2, 1], opacity: { duration: 0.3 } }}
-            >
+            <div ref={backdropRef} className="absolute inset-0 z-[1]" style={reduceMotion ? undefined : { opacity: 0 }}>
                 <Backdrop w={w} h={h} tall={tall} />
-            </motion.div>
+            </div>
 
             {w > 0 && (
-                <motion.div
-                    className="absolute inset-0 z-[2] pointer-events-none"
-                    initial={reduceMotion ? false : { rotate: -95 }}
-                    animate={{ rotate: 0 }}
-                    transition={{ duration: 1.6, ease: [0.65, 0, 0.2, 1] }}
-                >
+                <div ref={cardsRef} className="absolute inset-0 z-[2] pointer-events-none">
                     {places.map((p, i) => (
-                        <HeroCard key={`${tall}-${i}`} p={p} unit={unit} index={i} w={w} h={h} intro={!reduceMotion} />
+                        <HeroCard key={`${tall}-${i}`} p={p} unit={unit} index={i} w={w} h={h} />
                     ))}
-                </motion.div>
+                </div>
             )}
 
             {/* The lime dot the preloader left behind; it flares and fades as the scene opens */}
             {!reduceMotion && (
-                <motion.span
+                <span
+                    ref={dotRef}
                     className="absolute left-1/2 top-1/2 z-[3] -ml-1 -mt-1 h-2 w-2 rounded-full pointer-events-none"
                     style={{ background: LIME, boxShadow: `0 0 12px ${LIME}, 0 0 26px rgba(200,255,61,0.6)` }}
-                    initial={{ opacity: 1, scale: 1 }}
-                    animate={{ opacity: 0, scale: 4 }}
-                    transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
                     aria-hidden="true"
                 />
             )}
@@ -532,52 +607,33 @@ function HeroGeometric({
                 aria-hidden="true"
             />
 
-            <motion.div className="relative z-10 flex flex-col items-center text-center px-4 sm:px-8 md:-translate-y-[4.8vh]" initial="hidden" animate="show">
-                <motion.p
-                    custom={0}
-                    variants={fadeUp}
-                    className="hero-wide font-bold uppercase tracking-[0.2em] pl-[0.2em] text-base sm:text-xl md:text-[1.65rem] text-white"
-                >
+            <div className="relative z-10 flex flex-col items-center text-center px-4 sm:px-8 md:-translate-y-[4.8vh]">
+                <p className="hero-reveal opacity-0 hero-wide font-bold uppercase tracking-[0.2em] pl-[0.2em] text-base sm:text-xl md:text-[1.65rem] text-white">
                     {title1}
-                </motion.p>
+                </p>
 
-                <motion.p
-                    custom={1}
-                    variants={fadeUp}
-                    className="hero-wide mt-3 md:mt-[0.55rem] flex items-center gap-5 sm:gap-10 uppercase tracking-[0.12em] text-sm sm:text-lg md:text-[1.45rem] font-normal"
-                >
+                <p className="hero-reveal opacity-0 hero-wide mt-3 md:mt-[0.55rem] flex items-center gap-5 sm:gap-10 uppercase tracking-[0.12em] text-sm sm:text-lg md:text-[1.45rem] font-normal">
                     <span className="text-white/60 font-light">[</span>
                     <span className="sr-only">{roles.join(" and ")}</span>
                     <span aria-hidden="true" className="inline-flex items-baseline gap-[0.45em]">
                         {/* All lead words share one grid cell, so the bracket and "Designer" never move */}
-                        <motion.span
-                            className="inline-grid justify-items-start overflow-hidden py-[0.12em] -my-[0.12em]"
-                            initial={false}
-                            animate={{ width: leadWidths[roleIndex] || "auto" }}
-                            transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.65, 0, 0.35, 1] }}
-                        >
+                        <span ref={roleBoxRef} className="inline-grid justify-items-start overflow-hidden py-[0.12em] -my-[0.12em]">
                             {leads.map((lead, i) => (
                                 <span key={lead} ref={(el) => { leadRefs.current[i] = el; }} className="[grid-area:1/1] inline-flex whitespace-pre" style={{ color: LIME }}>
                                     {Array.from(lead).map((ch, k) => (
-                                        <motion.span
-                                            key={k}
-                                            className="inline-block"
-                                            initial={false}
-                                            animate={i === roleIndex ? { y: "0%", opacity: 1 } : { y: i === (roleIndex + roles.length - 1) % roles.length ? "-115%" : "115%", opacity: 0 }}
-                                            transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: (i === roleIndex ? 0.18 : 0) + k * 0.025 }}
-                                        >
+                                        <span key={k} className="inline-block" style={i === 0 ? undefined : { opacity: 0 }}>
                                             {ch}
-                                        </motion.span>
+                                        </span>
                                     ))}
                                 </span>
                             ))}
-                        </motion.span>
+                        </span>
                         {roleTail && <span style={{ color: "#c7e3ff" }}>{roleTail}</span>}
                     </span>
                     <span className="text-white/60 font-light">]</span>
-                </motion.p>
+                </p>
 
-                <motion.h1 custom={2} variants={fadeUp} className="hero-headline mt-5 md:mt-[1.1rem]">
+                <h1 className="hero-reveal opacity-0 hero-headline mt-5 md:mt-[1.1rem]">
                     <span className="block whitespace-nowrap">
                         <span className="hl font-extrabold">Design</span>{" "}
                         <span className="hl font-medium italic">with</span>{" "}
@@ -587,42 +643,29 @@ function HeroGeometric({
                         <span className="hl font-medium">Build with</span>{" "}
                         <span className="hl font-extrabold">impact.</span>
                     </span>
-                </motion.h1>
+                </h1>
 
-                <motion.p
-                    custom={3}
-                    variants={fadeUp}
-                    className="mt-5 md:mt-6 max-w-[22rem] sm:max-w-[34rem] md:max-w-[46rem] text-[0.8rem] sm:text-sm md:text-[1.15rem] text-white/85 font-normal tracking-[0.09em] leading-relaxed"
-                >
+                <p className="hero-reveal opacity-0 mt-5 md:mt-6 max-w-[22rem] sm:max-w-[34rem] md:max-w-[46rem] text-[0.8rem] sm:text-sm md:text-[1.15rem] text-white/85 font-normal tracking-[0.09em] leading-relaxed">
                     Turning complex ideas into intuitive, meaningful digital experiences — from concept to execution.
-                </motion.p>
+                </p>
 
-                <motion.span
-                    custom={4}
-                    variants={fadeUp}
-                    className="mt-6 md:mt-8 block h-[3px] w-12 md:w-14"
+                <span
+                    className="hero-reveal opacity-0 mt-6 md:mt-8 block h-[3px] w-12 md:w-14"
                     style={{ background: LIME, boxShadow: `0 0 10px ${LIME}` }}
                     aria-hidden="true"
                 />
-            </motion.div>
+            </div>
 
-            <motion.button
+            <button
                 type="button"
                 onClick={scrollDown}
                 aria-label="Scroll to the next section"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: reduceMotion ? 0.5 : 2.0, duration: 0.8 }}
-                className="absolute bottom-24 sm:bottom-8 md:bottom-[6.5vh] left-1/2 -translate-x-1/2 z-20 grid place-items-center w-12 h-12 md:w-[60px] md:h-[60px] rounded-full border-[1.5px] border-white/85 text-white hover:border-[#c8ff3d] hover:text-[#c8ff3d] hover:shadow-[0_0_18px_rgba(200,255,61,0.45)] transition-colors"
+                className="hero-scroll opacity-0 absolute bottom-24 sm:bottom-8 md:bottom-[6.5vh] left-1/2 -translate-x-1/2 z-20 grid place-items-center w-12 h-12 md:w-[60px] md:h-[60px] rounded-full border-[1.5px] border-white/85 text-white hover:border-[#c8ff3d] hover:text-[#c8ff3d] hover:shadow-[0_0_18px_rgba(200,255,61,0.45)] transition-colors"
             >
-                <motion.span
-                    animate={reduceMotion ? undefined : { y: [0, 4, 0] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                    className="grid place-items-center"
-                >
+                <span className="hero-scroll-arrow grid place-items-center">
                     <ArrowDown className="w-5 h-5 md:w-6 md:h-6" strokeWidth={1.5} />
-                </motion.span>
-            </motion.button>
+                </span>
+            </button>
         </section>
     );
 }
