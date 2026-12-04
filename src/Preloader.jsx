@@ -8,26 +8,46 @@ import gsap from 'gsap';
 // Waits for the real page (window load, fonts, and whatever `waitFor` resolves), never less than MIN_MS.
 const MIN_MS = 2000;
 
-// Monogram, in a 240 x 140 artboard. Two subpaths: S, then K.
-// Each stroke is its own path so it draws in order (browsers restart dashes on every subpath)
-const STROKES = [
-    'M 92 32 C 82 14 32 12 30 40 C 28 66 94 60 94 94 C 94 128 36 130 22 108',
-    'M 130 18 L 130 122',
-    'M 212 18 L 142 76 L 216 122',
+// "SAI KIRAN" drawn as monoline vector strokes, each letter in its own 64 x 100 box (y 10 to 110).
+// Every stroke is its own path so it draws in order (browsers restart dashes on every subpath).
+const LETTERS = [
+    {
+        x: 0, // S
+        strokes: ['M 58 24 C 50 8 8 6 6 32 C 4 58 60 54 60 84 C 60 114 10 116 2 96'],
+        anchors: [
+            { x: 58, y: 24, out: [50, 8] },
+            { x: 6, y: 32, in: [8, 6], out: [4, 58] },
+            { x: 60, y: 84, in: [60, 54], out: [60, 114] },
+            { x: 2, y: 96, in: [10, 116] },
+        ],
+    },
+    { x: 84, strokes: ['M 0 110 L 32 10 L 64 110', 'M 13 72 L 51 72'], anchors: [{ x: 0, y: 110 }, { x: 32, y: 10 }, { x: 64, y: 110 }, { x: 13, y: 72 }, { x: 51, y: 72 }] }, // A
+    { x: 172, strokes: ['M 0 10 L 0 110'], anchors: [{ x: 0, y: 10 }, { x: 0, y: 110 }] }, // I
+    { x: 228, strokes: ['M 0 10 L 0 110', 'M 56 10 L 2 64 L 60 110'], anchors: [{ x: 0, y: 10 }, { x: 0, y: 110 }, { x: 56, y: 10 }, { x: 2, y: 64 }, { x: 60, y: 110 }] }, // K
+    { x: 312, strokes: ['M 0 10 L 0 110'], anchors: [{ x: 0, y: 10 }, { x: 0, y: 110 }] }, // I
+    {
+        x: 340, // R
+        strokes: ['M 0 110 L 0 10 L 32 10 C 66 10 66 62 32 62 L 0 62', 'M 28 62 L 60 110'],
+        anchors: [{ x: 0, y: 110 }, { x: 0, y: 10 }, { x: 32, y: 10, out: [66, 10] }, { x: 32, y: 62, in: [66, 62] }, { x: 0, y: 62 }, { x: 28, y: 62 }, { x: 60, y: 110 }],
+    },
+    { x: 420, strokes: ['M 0 110 L 32 10 L 64 110', 'M 13 72 L 51 72'], anchors: [{ x: 0, y: 110 }, { x: 32, y: 10 }, { x: 64, y: 110 }, { x: 13, y: 72 }, { x: 51, y: 72 }] }, // A
+    { x: 508, strokes: ['M 0 110 L 0 10 L 60 110 L 60 10'], anchors: [{ x: 0, y: 110 }, { x: 0, y: 10 }, { x: 60, y: 110 }, { x: 60, y: 10 }] }, // N
 ];
+// Shift every x in a path by dx (paths only use absolute M / L / C with x y pairs)
+const shift = (d, dx) => {
+    let i = 0;
+    return d.replace(/-?\d+(\.\d+)?/g, (n) => (i++ % 2 === 0 ? String(+n + dx) : n));
+};
+const STROKES = LETTERS.flatMap((l) => l.strokes.map((d) => shift(d, l.x)));
+const ANCHORS = LETTERS.flatMap((l) =>
+    l.anchors.map((a) => ({
+        x: a.x + l.x,
+        y: a.y,
+        in: a.in && [a.in[0] + l.x, a.in[1]],
+        out: a.out && [a.out[0] + l.x, a.out[1]],
+    }))
+);
 const PATH = STROKES.join(' ');
-// Anchor points with their bezier handles (in / out), the way a vector editor shows them
-const ANCHORS = [
-    { x: 92, y: 32, out: [82, 14] },
-    { x: 30, y: 40, in: [32, 12], out: [28, 66] },
-    { x: 94, y: 94, in: [94, 60], out: [94, 128] },
-    { x: 22, y: 108, in: [36, 130] },
-    { x: 130, y: 18 },
-    { x: 130, y: 122 },
-    { x: 212, y: 18 },
-    { x: 142, y: 76 },
-    { x: 216, y: 122 },
-];
 
 function onWindowLoad() {
     if (document.readyState === 'complete') return Promise.resolve();
@@ -65,17 +85,20 @@ const Preloader = ({ finishLoading, waitFor }) => {
             return els[i].getPointAtLength(Math.min(lens[i], Math.max(0.01, len - starts[i])));
         };
 
-        // Where along the drawing each anchor sits
+        // Where along the drawing each anchor sits (anchors are listed in drawing order, so search forward only)
+        const STEPS = 4000;
+        let from = 0;
         const at = ANCHORS.map((a) => {
-            let best = 0;
+            let best = from;
             let dist = Infinity;
-            for (let i = 0; i <= 800; i++) {
-                const l = (i / 800) * total;
-                const pt = pointAt(l);
+            for (let i = from; i <= STEPS; i++) {
+                const pt = pointAt((i / STEPS) * total);
                 const d = (pt.x - a.x) ** 2 + (pt.y - a.y) ** 2;
-                if (d < dist) { dist = d; best = l; }
+                if (d < dist) { dist = d; best = i; }
+                if (dist < 0.5 && d > 40) break; // found it and moved past
             }
-            return best;
+            from = best;
+            return (best / STEPS) * total;
         });
 
         const setHandle = (line, a, h) => {
@@ -177,18 +200,18 @@ const Preloader = ({ finishLoading, waitFor }) => {
         <div ref={root} className="glitch-loader pen-canvas" role="status" aria-label="Loading 0%">
             <div ref={stage} className="pen-stage">
                 <div className="pen-artboard">
-                    <span className="pen-frame-label" aria-hidden="true">Logo / SK</span>
-                    <svg className="pen-svg" viewBox="-12 -12 264 164" aria-hidden="true">
+                    <span className="pen-frame-label" aria-hidden="true">Name / Vector</span>
+                    <svg className="pen-svg" viewBox="-16 -6 600 150" aria-hidden="true">
                         {/* Filled shape, shown at the end */}
-                        <path ref={fillPath} d={PATH} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+                        <path ref={fillPath} d={PATH} fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
                         {/* The stroke the pen is drawing */}
                         {STROKES.map((d, i) => (
-                            <path key={i} ref={(r) => { strokeEls.current[i] = r; }} d={d} fill="none" stroke="#c8ff3d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            <path key={i} ref={(r) => { strokeEls.current[i] = r; }} d={d} fill="none" stroke="#c8ff3d" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                         ))}
 
                         {/* Bezier handles of the active anchor */}
-                        <g ref={handleIn} opacity="0"><line stroke="#7cc4ff" strokeWidth="0.9" /><circle r="2.6" fill="#0b0b0e" stroke="#7cc4ff" strokeWidth="1" /></g>
-                        <g ref={handleOut} opacity="0"><line stroke="#7cc4ff" strokeWidth="0.9" /><circle r="2.6" fill="#0b0b0e" stroke="#7cc4ff" strokeWidth="1" /></g>
+                        <g ref={handleIn} opacity="0"><line stroke="#7cc4ff" strokeWidth="1.3" /><circle r="3.8" fill="#0b0b0e" stroke="#7cc4ff" strokeWidth="1.4" /></g>
+                        <g ref={handleOut} opacity="0"><line stroke="#7cc4ff" strokeWidth="1.3" /><circle r="3.8" fill="#0b0b0e" stroke="#7cc4ff" strokeWidth="1.4" /></g>
 
                         {/* Anchor points */}
                         {ANCHORS.map((a, i) => (
@@ -196,27 +219,27 @@ const Preloader = ({ finishLoading, waitFor }) => {
                                 key={i}
                                 ref={(r) => { anchorEls.current[i] = r; }}
                                 className="pen-anchor"
-                                x={a.x - 3.2}
-                                y={a.y - 3.2}
-                                width="6.4"
-                                height="6.4"
+                                x={a.x - 4.5}
+                                y={a.y - 4.5}
+                                width="9"
+                                height="9"
                                 opacity="0"
                             />
                         ))}
 
                         {/* Selection box with size badge */}
                         <g ref={select} opacity="0">
-                            <rect x="14" y="8" width="210" height="128" fill="none" stroke="#7cc4ff" strokeWidth="1" />
-                            {[[14, 8], [224, 8], [14, 136], [224, 136]].map(([x, y]) => (
+                            <rect x="-8" y="2" width="584" height="116" fill="none" stroke="#7cc4ff" strokeWidth="1.2" />
+                            {[[-8, 2], [576, 2], [-8, 118], [576, 118]].map(([x, y]) => (
                                 <rect key={`${x}-${y}`} x={x - 3} y={y - 3} width="6" height="6" fill="#fff" stroke="#7cc4ff" strokeWidth="1" />
                             ))}
-                            <rect x="91" y="143" width="56" height="13" rx="2" fill="#7cc4ff" />
-                            <text x="119" y="152.5" textAnchor="middle" fontSize="7.5" fontFamily="ui-sans-serif, system-ui" fill="#06121c">210 × 128</text>
+                            <rect x="250" y="126" width="68" height="16" rx="3" fill="#7cc4ff" />
+                            <text x="284" y="137.5" textAnchor="middle" fontSize="10" fontFamily="ui-sans-serif, system-ui" fill="#06121c">584 × 116</text>
                         </g>
 
                         {/* Pen cursor: the nib's tip sits exactly on the drawing point */}
                         <g ref={pen}>
-                            <g transform="translate(1 -1)">
+                            <g transform="translate(1 -1) scale(1.5)">
                                 <path
                                     d="M 0 0 L 4 -11 L 11 -18 L 18 -11 L 11 -4 Z"
                                     fill="#fff"
@@ -233,7 +256,6 @@ const Preloader = ({ finishLoading, waitFor }) => {
                 </div>
 
                 <div ref={name} className="pen-name-block" style={{ opacity: 0 }}>
-                    <p className="pen-title">SAI KIRAN</p>
                     <p className="glitch-role pen-role" style={{ opacity: 1 }}>
                         <span className="glitch-bracket">[</span>
                         <span className="glitch-lime">UI/UX</span>

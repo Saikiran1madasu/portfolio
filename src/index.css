@@ -388,7 +388,7 @@ body {
 
 .pen-artboard {
     position: relative;
-    width: clamp(220px, 44vw, 340px);
+    width: clamp(280px, 62vw, 680px);
 }
 
 .pen-frame-label {
@@ -409,7 +409,7 @@ body {
 .pen-anchor {
     fill: #0b0b0e;
     stroke: #7cc4ff;
-    stroke-width: 1.1;
+    stroke-width: 1.5;
 }
 
 .pen-anchor.is-active {
