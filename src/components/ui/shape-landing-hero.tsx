@@ -2,7 +2,6 @@ import React from "react";
 import gsap from "gsap";
 import { useLenis } from "lenis/react";
 import { ArrowDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
 /*  Palette                                                            */
@@ -345,7 +344,8 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
     const rx = tall ? w * 0.62 : w * 0.47;
     const ry = tall ? h * 0.43 : h * 0.43;
     const far = Math.hypot(w, h);
-    const rays = Array.from({ length: 20 }, (_, i) => (i / 20) * Math.PI * 2);
+    // Offset half a step so no ray runs straight up or down through the centre
+    const rays = Array.from({ length: 20 }, (_, i) => ((i + 0.5) / 20) * Math.PI * 2);
     // Each arc fades in from one end and out at the other, like the reference
     const neon = (arx: number, ary: number, from: number, to: number, rgb: string, width: number, key: string) => {
         const pt = (deg: number) => [cx + arx * Math.cos((deg * Math.PI) / 180), cy + ary * Math.sin((deg * Math.PI) / 180)];
@@ -415,26 +415,8 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
                 <path d={arcPath(cx, cy, rx * 0.8, ry * 0.76, 340, 380)} stroke="rgba(124,196,255,0.55)" strokeDasharray="3 6" />
             </g>
 
-            {/* Small cross at the top */}
-            <g stroke="rgba(255,255,255,0.7)" strokeWidth={1.2}>
-                <line x1={cx - 12} y1={h * 0.063} x2={cx + 12} y2={h * 0.063} />
-                <line x1={cx} y1={h * 0.063 - 12} x2={cx} y2={h * 0.063 + 12} />
-            </g>
-
             <rect x={0} y={0} width={w} height={h} fill="url(#hero-vignette)" />
         </svg>
-    );
-}
-
-function CornerBrackets() {
-    const base = "absolute w-5 h-5 md:w-8 md:h-8 border-white/70";
-    return (
-        <div className="absolute inset-4 md:inset-10 pointer-events-none z-[3]" aria-hidden="true">
-            <span className={cn(base, "left-0 top-0 border-l-[1.5px] border-t-[1.5px]")} />
-            <span className={cn(base, "right-0 top-0 border-r-[1.5px] border-t-[1.5px]")} />
-            <span className={cn(base, "left-0 bottom-0 border-l-[1.5px] border-b-[1.5px]")} />
-            <span className={cn(base, "right-0 bottom-0 border-r-[1.5px] border-b-[1.5px]")} />
-        </div>
     );
 }
 
@@ -668,7 +650,6 @@ function HeroGeometric({
                     aria-hidden="true"
                 />
             )}
-            <CornerBrackets />
 
             {/* Soft dark pool behind the text */}
             <div

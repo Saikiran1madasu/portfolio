@@ -203,7 +203,6 @@ const Preloader = ({ finishLoading, waitFor }) => {
                 tl.to({}, { duration: 0.35 })
                     // Everything shrinks into the centre and leaves a lime dot for the home intro
                     .to(stage.current, { scale: 0, opacity: 0, duration: 0.45, ease: 'power3.in' })
-                    .to('.glitch-corners', { opacity: 0, duration: 0.3 }, '<')
                     .fromTo(dot.current, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.4, duration: 0.18, ease: 'power2.out' }, '-=0.1')
                     .to(dot.current, { scale: 1, duration: 0.18, ease: 'power2.inOut' });
             };
@@ -243,8 +242,6 @@ const Preloader = ({ finishLoading, waitFor }) => {
     const g0 = VB.x;
     return (
         <div ref={root} className="glitch-loader" role="status" aria-label="Loading 0%">
-            <div className="glitch-corners" aria-hidden="true"><i /><i /><i /><i /></div>
-
             <div ref={stage} className="pen-stage">
                 <div className="pen-name">
                     <svg ref={svg} className="pen-svg" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} overflow="visible" aria-hidden="true">
