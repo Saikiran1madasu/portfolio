@@ -393,7 +393,6 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
                     <line key={i} x1={cx + Math.cos(a) * rx * 0.55} y1={cy + Math.sin(a) * ry * 0.55} x2={cx + Math.cos(a) * far} y2={cy + Math.sin(a) * far} />
                 ))}
             </g>
-            <line x1={cx} y1={0} x2={cx} y2={h} stroke="rgba(255,255,255,0.12)" />
             <line x1={0} y1={cy} x2={w} y2={cy} stroke="rgba(255,255,255,0.05)" />
 
             {/* Rings */}
