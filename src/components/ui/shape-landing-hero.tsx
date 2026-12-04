@@ -179,9 +179,6 @@ function CardArt({ kind }: { kind: CardKind }) {
 type Glow = "lime" | "sky" | null;
 type Place = {
     kind: CardKind;
-    /** centre, in % of the hero */
-    x: number;
-    y: number;
     s: number;
     rz: number;
     ry: number;
@@ -191,47 +188,80 @@ type Place = {
     dim?: boolean;
 };
 
+// Frames ride one oval (the dashed ring), equally spaced, in this order clockwise from the top left
 const WIDE: Place[] = [
-    { kind: "browser", x: 11.8, y: 29.5, s: 1.0, rz: 12, ry: 32, glow: "sky", fade: "to top right" },
-    { kind: "grid4", x: 8.6, y: 65, s: 1.1, rz: -14, ry: 18, dim: true },
-    { kind: "phone", x: 19.6, y: 67.5, s: 1.12, rz: -21, ry: 18, glow: "lime", fade: "to top right" },
-    { kind: "video", x: 25, y: 20.5, s: 0.95, rz: -14, ry: 8, dim: true },
-    { kind: "profile", x: 37.2, y: 16.5, s: 0.98, rz: -7, ry: 0, dim: true },
-    { kind: "grid", x: 61, y: 14.8, s: 0.98, rz: 6, ry: 0, dim: true },
-    { kind: "phone", x: 76, y: 22, s: 0.98, rz: 21, ry: -14, glow: "lime", fade: "to left" },
-    { kind: "chart", x: 89.3, y: 37.5, s: 0.98, rz: -8, ry: -26, glow: "sky", fade: "to top left" },
-    { kind: "browser2", x: 83.6, y: 74, s: 1.0, rz: 16, ry: -24, glow: "sky", fade: "to top left" },
-    { kind: "bars", x: 34.5, y: 78.5, s: 1.02, rz: 10, ry: 10, dim: true },
-    { kind: "tiles", x: 49.2, y: 79.8, s: 1, rz: 0, ry: 0, dim: true },
-    { kind: "profile", x: 64.3, y: 76.5, s: 1.04, rz: -10, ry: -6, dim: true },
+    { kind: "browser", s: 0.92, rz: 12, ry: 32, glow: "sky", fade: "to top right" },
+    { kind: "video", s: 0.95, rz: -14, ry: 8, dim: true },
+    { kind: "profile", s: 0.98, rz: -7, ry: 0, dim: true },
+    { kind: "grid", s: 0.95, rz: 6, ry: 0, dim: true },
+    { kind: "phone", s: 0.95, rz: 21, ry: -14, glow: "lime", fade: "to left" },
+    { kind: "chart", s: 0.92, rz: -8, ry: -26, glow: "sky", fade: "to top left" },
+    { kind: "grid4", s: 1.0, rz: 14, ry: -18, dim: true },
+    { kind: "browser2", s: 0.92, rz: 16, ry: -24, glow: "sky", fade: "to top left" },
+    { kind: "profile", s: 1.0, rz: -10, ry: -6, dim: true },
+    { kind: "tiles", s: 1, rz: 0, ry: 0, dim: true },
+    { kind: "phone", s: 1.02, rz: -21, ry: 18, glow: "lime", fade: "to top right" },
+    { kind: "bars", s: 1.0, rz: 10, ry: 10, dim: true },
 ];
 
-// Phones and portrait tablets: cards sit in a band above and below the text
+// Phones and portrait tablets: fewer, smaller frames on the same idea
 const TALL: Place[] = [
-    { kind: "browser", x: 24, y: 13, s: 0.9, rz: 11, ry: 20, glow: "sky", fade: "to top right" },
-    { kind: "grid", x: 56, y: 6.5, s: 0.75, rz: 6, ry: 0, dim: true },
-    { kind: "phone", x: 85, y: 15, s: 0.95, rz: 18, ry: -14, glow: "lime", fade: "to left" },
-    { kind: "profile", x: 52, y: 21.5, s: 0.75, rz: -6, ry: 0, dim: true },
-    { kind: "phone", x: 13, y: 84, s: 0.95, rz: -18, ry: 18, glow: "lime", fade: "to top right" },
-    { kind: "bars", x: 33, y: 76.5, s: 0.75, rz: 9, ry: 8, dim: true },
-    { kind: "browser2", x: 77, y: 85, s: 0.9, rz: 13, ry: -18, glow: "sky", fade: "to top left" },
-    { kind: "profile", x: 66, y: 74.5, s: 0.72, rz: -9, ry: -6, dim: true },
+    { kind: "browser", s: 0.8, rz: 11, ry: 20, glow: "sky", fade: "to top right" },
+    { kind: "grid", s: 0.72, rz: 6, ry: 0, dim: true },
+    { kind: "phone", s: 0.85, rz: 18, ry: -14, glow: "lime", fade: "to left" },
+    { kind: "profile", s: 0.72, rz: -9, ry: -6, dim: true },
+    { kind: "browser2", s: 0.8, rz: 13, ry: -18, glow: "sky", fade: "to top left" },
+    { kind: "bars", s: 0.72, rz: 9, ry: 8, dim: true },
+    { kind: "phone", s: 0.85, rz: -18, ry: 18, glow: "lime", fade: "to top right" },
+    { kind: "profile", s: 0.72, rz: -6, ry: 0, dim: true },
 ];
+
+/** The orbit the frames ride: the white dashed ring on wide screens, the inner blue one on phones */
+function orbitOf(w: number, h: number, tall: boolean) {
+    return tall
+        ? { cx: w / 2, cy: h / 2, rx: w * 0.62 * 0.72, ry: h * 0.43 * 0.66 }
+        : { cx: w / 2, cy: h / 2, rx: w * 0.47 * 0.86, ry: h * 0.43 * 0.82 };
+}
+
+/** Arc-length table for an oval, so frames can sit at equal gaps along it */
+function arcTable(rx: number, ry: number, n = 720) {
+    const len = [0];
+    let px = rx;
+    let py = 0;
+    for (let i = 1; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const x = rx * Math.cos(a);
+        const y = ry * Math.sin(a);
+        len.push(len[i - 1] + Math.hypot(x - px, y - py));
+        px = x;
+        py = y;
+    }
+    const total = len[n];
+    // Point at fraction f (0..1) of the way round, starting at the top left (225deg) and going clockwise
+    return (f: number) => {
+        const target = (((f % 1) + 1) % 1) * total;
+        let lo = 0;
+        let hi = n;
+        while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1;
+            if (len[mid] < target) lo = mid;
+            else hi = mid;
+        }
+        const t = (target - len[lo]) / (len[hi] - len[lo] || 1);
+        const a = ((lo + t) / n) * Math.PI * 2 + (Math.PI * 5) / 4;
+        return [rx * Math.cos(a), ry * Math.sin(a)] as const;
+    };
+}
 
 const GLOW_RGB: Record<"lime" | "sky", string> = { lime: "200,255,61", sky: "124,196,255" };
 
-function HeroCard({ p, unit, index, w, h }: { p: Place; unit: number; index: number; w: number; h: number }) {
+function HeroCard({ p, unit, index }: { p: Place; unit: number; index: number }) {
     const [cw, ch] = CARD_SIZE[p.kind];
     const radius = p.kind === "phone" ? 22 : 12;
     const rgb = p.glow ? GLOW_RGB[p.glow] : null;
     return (
-        // Anchor at the card's spot. During the intro it starts packed at the centre and flies out.
-        <div
-            className="hero-anchor absolute h-0 w-0"
-            style={{ left: `${p.x}%`, top: `${p.y}%` }}
-            data-dx={((50 - p.x) / 100) * w}
-            data-dy={((50 - p.y) / 100) * h}
-        >
+        // Anchor at the centre of the hero; script moves it along the orbit
+        <div className="hero-anchor absolute left-1/2 top-1/2 h-0 w-0">
         <div
             className="absolute"
             style={{
@@ -244,7 +274,7 @@ function HeroCard({ p, unit, index, w, h }: { p: Place; unit: number; index: num
         >
             <div
                 className="hero-card relative h-full w-full"
-                style={{ ["--dur" as string]: `${8 + (index % 4) * 1.5}s`, ["--delay" as string]: `${-index * 1.3}s` }}
+                data-index={index}
             >
                 {rgb && (
                     // Outer box is larger than the card so the mask doesn't clip the glow
@@ -369,7 +399,7 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
             {/* Rings */}
             <g fill="none">
                 <ellipse cx={cx} cy={cy} rx={rx * 0.96} ry={ry * 0.94} stroke="rgba(255,255,255,0.09)" />
-                <ellipse cx={cx} cy={cy} rx={rx * 0.86} ry={ry * 0.82} stroke="rgba(255,255,255,0.16)" strokeDasharray="5 7" className="hero-dash" />
+                <ellipse cx={cx} cy={cy} rx={rx * 0.86} ry={ry * 0.82} stroke="rgba(255,255,255,0.16)" strokeDasharray="5 7" />
                 <ellipse cx={cx} cy={cy} rx={rx * 0.72} ry={ry * 0.66} stroke="rgba(124,196,255,0.22)" strokeDasharray="4 8" />
                 <ellipse cx={cx} cy={cy} rx={rx * 0.58} ry={ry * 0.52} stroke="rgba(255,255,255,0.06)" />
             </g>
@@ -472,59 +502,78 @@ function HeroGeometric({
         else window.scrollTo({ top: target, behavior: "smooth" });
     };
 
+    /* ---------------- Orbit: frames sit at equal gaps on one oval ---------------- */
+    // `phase` is how far round the oval the whole ring of frames has travelled (1 = one lap),
+    // `spread` scales the oval (small = packed at the centre), `tilt` adds a little extra turn to each frame.
+    const orbit = React.useRef({ phase: 0, spread: 1, tilt: 0, at: null as null | ((f: number) => readonly [number, number]) });
+    const placeFrames = React.useCallback(() => {
+        const o = orbit.current;
+        if (!o.at || !cardsRef.current) return;
+        const anchors = cardsRef.current.querySelectorAll<HTMLElement>(".hero-anchor");
+        const n = anchors.length;
+        anchors.forEach((el, i) => {
+            const [x, y] = o.at!(i / n + o.phase);
+            gsap.set(el, { x: x * o.spread, y: y * o.spread, rotation: o.tilt * (i % 2 ? 1 : -1), scale: 0.35 + 0.65 * Math.min(1, (o.spread - 0.12) / 0.88) });
+        });
+    }, []);
+
+    // Rebuild the arc-length table when the hero changes size, then put the frames back on it
+    React.useLayoutEffect(() => {
+        if (!w) return;
+        const { rx, ry } = orbitOf(w, h, tall);
+        orbit.current.at = arcTable(rx, ry);
+        placeFrames();
+    }, [w, h, tall, placeFrames]);
+
     /* ---------------- Intro timeline (runs once, after the cards exist) ---------------- */
     React.useLayoutEffect(() => {
         if (w === 0 || introDone.current || !heroRef.current) return;
         introDone.current = true;
+        const o = orbit.current;
+        let idle: (() => void) | null = null;
+        const startIdle = () => {
+            if (reduceMotion || idle) return;
+            // Idle: only the frames glide along the oval, about two minutes a lap. Rings and text stay still.
+            const LAP = 120;
+            idle = () => {
+                o.phase += gsap.ticker.deltaRatio(60) / 60 / LAP;
+                placeFrames();
+            };
+            gsap.ticker.add(idle);
+        };
         const ctx = gsap.context(() => {
             const arcs = gsap.utils.toArray<SVGPathElement>(".hero-arc");
             const reveal = gsap.utils.toArray<HTMLElement>(".hero-reveal");
             if (reduceMotion) {
+                o.phase = 0; o.spread = 1; o.tilt = 0;
+                placeFrames();
                 gsap.set(arcs, { strokeDashoffset: 0 });
                 gsap.fromTo(reveal, { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05 });
                 gsap.fromTo(".hero-scroll", { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.3 });
                 return;
             }
             const anchors = gsap.utils.toArray<HTMLElement>(".hero-anchor");
-            // Spiral vortex: rings and frames spin the whole time they open out from the dot,
-            // fast at first and slowing as they land
-            const TURNS = -630; // about 1.75 turns
-            const SPIN = 2.1;
-            const vortex = "power3.out";
-            const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
+            const tl = gsap.timeline({ onComplete: startIdle });
+            o.phase = -1.6; o.spread = 0.16; o.tilt = -50;
+            placeFrames();
 
-            // 1. The preloader's lime dot flares and fades
+            // 1. The preloader's lime dot flares and fades as the frames appear around it
             tl.fromTo(dotRef.current, { opacity: 1, scale: 1 }, { opacity: 0, scale: 4, duration: 0.8, ease: "power2.out" }, 0.1);
-            // 2. Rings: a tight spinning circle that keeps turning while it widens
-            tl.fromTo(
-                backdropRef.current,
-                { scale: 0.06, rotation: TURNS, opacity: 0, transformOrigin: "50% 50%" },
-                { scale: 1, rotation: 0, opacity: 1, duration: SPIN, ease: vortex },
-                0
-            );
-            tl.to(backdropRef.current, { opacity: 1, duration: 0.3, ease: "none" }, 0);
-            // 3. Frames: the whole layer spins with the rings while each frame travels out from the centre,
-            //    so together they trace a spiral
-            tl.fromTo(cardsRef.current, { rotation: TURNS, transformOrigin: "50% 50%" }, { rotation: 0, duration: SPIN, ease: vortex }, 0);
-            tl.fromTo(anchors, { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.015 }, 0.05);
-            tl.fromTo(
-                anchors,
-                {
-                    x: (_i: number, el: HTMLElement) => +(el.dataset.dx || 0),
-                    y: (_i: number, el: HTMLElement) => +(el.dataset.dy || 0),
-                    scale: 0.3,
-                },
-                { x: 0, y: 0, scale: 1, duration: SPIN - 0.2, ease: vortex, stagger: 0.02 },
-                0.05
-            );
-            // 4. Neon arcs draw themselves once the spin has slowed
-            tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: "power3.out" }, 1.3);
-            // 5. Text rises in, one line after another
-            tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 1.45);
-            // 6. Scroll button
-            tl.fromTo(".hero-scroll", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 2.2);
+            tl.fromTo(anchors, { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.02 }, 0.05);
+            // 2. Packed at the centre, the frames spin round together...
+            //    ...and keep spinning while the oval opens out to full size, slowing as they land
+            tl.to(o, { phase: 0, duration: 2.4, ease: "power2.inOut", onUpdate: placeFrames }, 0);
+            tl.to(o, { spread: 1, duration: 1.25, ease: "power3.inOut", onUpdate: placeFrames }, 0.95);
+            tl.to(o, { tilt: 0, duration: 1.4, ease: "power2.out", onUpdate: placeFrames }, 0.95);
+            // Rings open with them, without turning
+            tl.fromTo(backdropRef.current, { scale: 0.12, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 1.25, ease: "power3.inOut" }, 0.95);
+            // 3. Only after the frames have landed: arcs draw, then the text and the scroll button
+            tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power3.out" }, 2.1);
+            tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 2.35);
+            tl.fromTo(".hero-scroll", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 3.0);
         }, heroRef);
         return () => {
+            if (idle) gsap.ticker.remove(idle);
             ctx.revert();
             introDone.current = false;
         };
@@ -593,7 +642,7 @@ function HeroGeometric({
             {w > 0 && (
                 <div ref={cardsRef} className="absolute inset-0 z-[2] pointer-events-none">
                     {places.map((p, i) => (
-                        <HeroCard key={`${tall}-${i}`} p={p} unit={unit} index={i} w={w} h={h} />
+                        <HeroCard key={`${tall}-${i}`} p={p} unit={unit} index={i} />
                     ))}
                 </div>
             )}

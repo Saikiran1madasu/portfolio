@@ -204,35 +204,8 @@ body {
     filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.12));
 }
 
-.hero-card {
-    animation: hero-float var(--dur, 9s) ease-in-out var(--delay, 0s) infinite alternate;
-}
+/* Frames and rings hold still on their own: only the orbit script moves the frames */
 
-@keyframes hero-float {
-    from {
-        translate: 0 -6px;
-    }
-    to {
-        translate: 0 8px;
-    }
-}
-
-.hero-dash {
-    animation: hero-dash 50s linear infinite;
-}
-
-@keyframes hero-dash {
-    to {
-        stroke-dashoffset: -400;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero-card,
-    .hero-dash {
-        animation: none;
-    }
-}
 
 /* ---------- Glitch preloader ---------- */
 .glitch-loader {
@@ -384,41 +357,16 @@ body {
     display: inline-block;
 }
 
-.pen-word {
-    margin: 0;
-    font-family: 'Archivo', var(--font-sans);
-    font-stretch: 125%;
-    font-weight: 800;
-    font-size: clamp(2rem, 8.2vw, 6rem);
-    letter-spacing: 0.08em;
-    padding-left: 0.08em;
-    line-height: 1;
-    white-space: nowrap;
+.pen-svg {
+    display: block;
+    width: clamp(14.6rem, 60vw, 44rem);
+    height: auto;
+    overflow: visible;
 }
 
-.pen-word--outline {
-    color: transparent;
-    -webkit-text-stroke: 1.2px #fff;
+@media (max-width: 640px) {
+    .pen-svg { width: 84vw; }
 }
-
-.pen-word--fill {
-    position: absolute;
-    inset: 0;
-    color: #fff;
-    opacity: 0;
-}
-
-.pen-guides i {
-    position: absolute;
-    left: -8%;
-    right: -8%;
-    height: 0;
-    border-top: 1px dashed rgba(124, 196, 255, 0.35);
-    transform-origin: left;
-}
-
-.pen-guides i:nth-child(1) { top: 8%; }
-.pen-guides i:nth-child(2) { bottom: 8%; }
 
 .pen-select {
     position: absolute;
@@ -441,18 +389,8 @@ body {
 .pen-select b:nth-child(3) { left: -4px; bottom: -4px; }
 .pen-select b:nth-child(4) { right: -4px; bottom: -4px; }
 
-.pen-cursor {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 64px;
-    height: 64px;
-    margin: -32px 0 0 -32px;
-    pointer-events: none;
-}
-
 .pen-role {
-    margin-top: 26px;
+    margin-top: 34px;
 }
 
 .glitch-dot {
