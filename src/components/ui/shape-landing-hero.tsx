@@ -488,52 +488,97 @@ function HeroGeometric({
     const orbit = React.useRef({
         phase: 0, drift: 0, spread: 1, tilt: 0, fit: 1, total: 1,
         dims: [] as { w: number; h: number; rz: number }[],
+        rel: [] as number[],
         at: null as null | ((f: number) => readonly [number, number]),
     });
-    const placeFrames = React.useCallback(() => {
+
+    /**
+     * Equal gaps as seen on screen: the space between the edges of every pair of neighbouring frames is
+     * measured on their actual (tilted) outlines and the frames are nudged along the ring until all the
+     * gaps match. The answer is carried from one animation frame to the next, so it stays smooth while they glide.
+     */
+    const solveGaps = React.useCallback((start: number, iterations: number) => {
+        const o = orbit.current;
+        const at = o.at!;
+        const n = o.dims.length;
+        const L = o.total;
+        if (o.rel.length !== n) o.rel = Array.from({ length: n }, (_, i) => i / n);
+        const outline = (i: number, f: number) => {
+            const [cx, cy] = at(f);
+            const { w, h, rz } = o.dims[i];
+            const c = Math.cos((rz * Math.PI) / 180);
+            const sn = Math.sin((rz * Math.PI) / 180);
+            const hw = (w * o.fit) / 2;
+            const hh = (h * o.fit) / 2;
+            return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * c - y * sn, cy + x * sn + y * c]);
+        };
+        const pointSeg = (p: number[], a: number[], b: number[]) => {
+            const dx = b[0] - a[0];
+            const dy = b[1] - a[1];
+            const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+            return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+        };
+        const gapOf = (A: number[][], B: number[][]) => {
+            let m = Infinity;
+            for (let i = 0; i < 4; i++) {
+                const a1 = A[i];
+                const a2 = A[(i + 1) % 4];
+                for (let j = 0; j < 4; j++) {
+                    const b1 = B[j];
+                    const b2 = B[(j + 1) % 4];
+                    m = Math.min(m, pointSeg(a1, b1, b2), pointSeg(a2, b1, b2), pointSeg(b1, a1, a2), pointSeg(b2, a1, a2));
+                }
+            }
+            return m;
+        };
+        const rel = o.rel;
+        for (let k = 0; k < iterations; k++) {
+            const shapes = rel.map((r, i) => outline(i, start + r));
+            const shape0 = outline(0, start + 1);
+            const gaps = shapes.map((sh, i) => gapOf(sh, i === n - 1 ? shape0 : shapes[i + 1]));
+            const mean = gaps.reduce((acc, g) => acc + g, 0) / n;
+            let shift = 0;
+            for (let i = 1; i < n; i++) {
+                shift += mean - gaps[i - 1];
+                rel[i] += (0.35 * shift) / L;
+            }
+            // keep the order and the lap intact
+            for (let i = 1; i < n; i++) rel[i] = Math.min(Math.max(rel[i], rel[i - 1] + 0.01), 1 - (n - i) * 0.01);
+        }
+        return rel.map((r) => start + r);
+    }, []);
+
+    const placeFrames = React.useCallback((iterations = 3) => {
         const o = orbit.current;
         const at = o.at;
         if (!at || !cardsRef.current) return;
         const anchors = cardsRef.current.querySelectorAll<HTMLElement>(".hero-anchor");
         const n = anchors.length;
         if (!n || o.dims.length !== n) return;
-        // Equal gaps between frame EDGES as seen on screen: each frame's room on the ring is how long it is
-        // along the ring at the spot where it sits right now (a wide frame is long at the top and bottom,
-        // short on the sides), so the spacing is worked out again every frame as they glide.
-        const L = o.total;
-        const along = (i: number, f: number) => {
-            const [x1, y1] = at(f - 0.0015);
-            const [x2, y2] = at(f + 0.0015);
-            const a = Math.atan2(y2 - y1, x2 - x1) - (o.dims[i].rz * Math.PI) / 180;
-            return o.fit * (Math.abs(o.dims[i].w * Math.cos(a)) + Math.abs(o.dims[i].h * Math.sin(a)));
-        };
-        const start = o.phase + o.drift;
-        let pos = Array.from({ length: n }, (_, i) => start + i / n);
-        for (let k = 0; k < 4; k++) {
-            const fp = pos.map((f, i) => along(i, f));
-            const gap = (L - fp.reduce((s, v) => s + v, 0)) / n;
-            const next = [start];
-            for (let i = 1; i < n; i++) next.push(next[i - 1] + ((fp[i - 1] + fp[i]) / 2 + gap) / L);
-            pos = next;
-        }
+        const pos = solveGaps(o.phase + o.drift, iterations);
         const grow = 0.35 + 0.65 * Math.min(1, (o.spread - 0.12) / 0.88);
         anchors.forEach((el, i) => {
             const [x, y] = at(pos[i]);
             gsap.set(el, { x: x * o.spread, y: y * o.spread, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * grow });
         });
-    }, []);
+    }, [solveGaps]);
 
     // Rebuild the arc-length table when the hero changes size, then put the frames back on it
     React.useLayoutEffect(() => {
         if (!w) return;
         const { rx, ry } = orbitOf(w, h, tall);
         const at = arcTable(rx, ry);
-        // Frame size: if the frames would crowd the ring, they all shrink a little
-        const dims = places.map((p) => ({ w: CARD_SIZE[p.kind][0] * p.s * unit, h: CARD_SIZE[p.kind][1] * p.s * unit, rz: p.rz }));
+        // Frame size: if the frames would crowd the ring, they all shrink a little.
+        // Width is foreshortened by each frame's sideways tilt, as it is drawn.
+        const dims = places.map((p) => ({
+            w: CARD_SIZE[p.kind][0] * p.s * unit * Math.cos((p.ry * Math.PI) / 180),
+            h: CARD_SIZE[p.kind][1] * p.s * unit,
+            rz: p.rz,
+        }));
         const sum = dims.reduce((a, d) => a + Math.hypot(d.w, d.h), 0);
         const fit = Math.min(1.25, (at.total * 0.505) / sum);
-        Object.assign(orbit.current, { at, fit, total: at.total, dims });
-        placeFrames();
+        Object.assign(orbit.current, { at, fit, total: at.total, dims, rel: [] });
+        placeFrames(120);
     }, [w, h, tall, unit, places, placeFrames]);
 
     /* ---------------- Intro timeline (runs once, after the cards exist) ---------------- */

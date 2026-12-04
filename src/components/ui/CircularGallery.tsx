@@ -203,8 +203,15 @@ class Media {
         img.crossOrigin = 'anonymous';
         img.src = this.image;
         img.onload = () => {
-            texture.image = img;
-            this.program.uniforms.uImageSizes.value = [img.naturalWidth, img.naturalHeight];
+            // Wait until the picture is fully decoded, then flag the texture for upload. Without the
+            // explicit flag a fast scroll could leave the cards drawn black: the upload was skipped.
+            const apply = () => {
+                texture.image = img;
+                texture.needsUpdate = true;
+                this.program.uniforms.uImageSizes.value = [img.naturalWidth, img.naturalHeight];
+            };
+            if (img.decode) img.decode().then(apply, apply);
+            else apply();
         };
     }
     createMesh() {
@@ -327,8 +334,19 @@ class App {
         // off-screen, so it looks exactly the same when you come back to it.
         this.visible = true;
         if (typeof IntersectionObserver !== 'undefined') {
-            this.visibilityObserver = new IntersectionObserver(([entry]) => {
+            this.visibilityObserver = new IntersectionObserver((entries) => {
+                // A fast scroll can deliver "came on screen" and "went off" in one batch:
+                // the last entry is the current state (reading the first left it stuck off).
+                const entry = entries[entries.length - 1];
+                const wasVisible = this.visible;
                 this.visible = entry.isIntersecting;
+                // Coming back on screen: re-send any pictures that finished loading while it was off screen
+                if (this.visible && !wasVisible && this.medias) {
+                    this.medias.forEach((m) => {
+                        const t = m.program.uniforms.tMap.value;
+                        if (t.image) t.needsUpdate = true;
+                    });
+                }
             });
             this.visibilityObserver.observe(this.container);
         }
