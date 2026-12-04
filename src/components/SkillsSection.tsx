@@ -8,7 +8,7 @@ const skills = [
     },
     {
         title: "Technical Skills",
-        description: "HTML & CSS (Design Implementation), Responsive Design, Tailwind CSS, Design–Developer Handoff and AI-assisted Development Workflows.",
+        description: "HTML & CSS (Design Implementation), React, Responsive Design, Tailwind CSS, Design–Developer Handoff and AI-assisted Development Workflows.",
     },
     {
         title: "Research & Analysis",
