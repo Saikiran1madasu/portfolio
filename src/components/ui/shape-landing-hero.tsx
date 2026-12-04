@@ -220,16 +220,29 @@ const TALL: Place[] = [
 
 const GLOW_RGB: Record<"lime" | "sky", string> = { lime: "200,255,61", sky: "124,196,255" };
 
-function HeroCard({ p, unit, index }: { p: Place; unit: number; index: number }) {
+function HeroCard({ p, unit, index, w, h, intro }: { p: Place; unit: number; index: number; w: number; h: number; intro: boolean }) {
     const [cw, ch] = CARD_SIZE[p.kind];
     const radius = p.kind === "phone" ? 22 : 12;
     const rgb = p.glow ? GLOW_RGB[p.glow] : null;
     return (
+        // Anchor at the card's spot. During the intro it starts packed at the centre and flies out.
+        <motion.div
+            className="absolute h-0 w-0"
+            style={{ left: `${p.x}%`, top: `${p.y}%` }}
+            initial={intro ? { x: ((50 - p.x) / 100) * w, y: ((50 - p.y) / 100) * h, scale: 0.28, opacity: 0 } : false}
+            animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+            transition={{
+                x: { duration: 1.05, delay: 0.4 + index * 0.03, ease: [0.16, 1, 0.3, 1] },
+                y: { duration: 1.05, delay: 0.4 + index * 0.03, ease: [0.16, 1, 0.3, 1] },
+                scale: { duration: 1.05, delay: 0.4 + index * 0.03, ease: [0.16, 1, 0.3, 1] },
+                opacity: { duration: 0.35, delay: 0.1 },
+            }}
+        >
         <div
             className="absolute"
             style={{
-                left: `${p.x}%`,
-                top: `${p.y}%`,
+                left: 0,
+                top: 0,
                 width: cw,
                 height: ch,
                 transform: `translate(-50%, -50%) perspective(650px) rotateY(${p.ry}deg) rotate(${p.rz}deg) scale(${p.s * unit})`,
@@ -285,6 +298,7 @@ function HeroCard({ p, unit, index }: { p: Place; unit: number; index: number })
                 )}
             </div>
         </div>
+        </motion.div>
     );
 }
 
@@ -323,9 +337,9 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
                         <stop offset="1" stopColor={`rgb(${rgb})`} stopOpacity="0.05" />
                     </linearGradient>
                 </defs>
-                <path d={d} stroke={`url(#${g})`} strokeWidth={width * 5} opacity={0.45} filter="url(#hero-glow-lg)" />
-                <path d={d} stroke={`url(#${g})`} strokeWidth={width * 2.2} opacity={0.8} filter="url(#hero-glow-sm)" />
-                <path d={d} stroke={`url(#${g})`} strokeWidth={width} />
+                <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 5} opacity={0.45} filter="url(#hero-glow-lg)" />
+                <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 2.2} opacity={0.8} filter="url(#hero-glow-sm)" />
+                <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width} />
             </g>
         );
     };
@@ -465,7 +479,7 @@ function HeroGeometric({
         show: (i: number) => ({
             opacity: 1,
             y: 0,
-            transition: { duration: 0.9, delay: 0.3 + i * 0.12, ease: [0.25, 0.4, 0.25, 1] },
+            transition: { duration: 0.8, delay: (reduceMotion ? 0.1 : 1.2) + i * 0.12, ease: [0.25, 0.4, 0.25, 1] },
         }),
     };
 
@@ -475,19 +489,39 @@ function HeroGeometric({
             id="home"
             className="relative w-full min-h-[100svh] flex items-center justify-center overflow-hidden bg-black text-white"
         >
-            <div className="absolute inset-0 z-[1]">
+            {/* Intro: rings start as a tight circle, spin a quarter turn and open out */}
+            <motion.div
+                className="absolute inset-0 z-[1]"
+                initial={reduceMotion ? false : { scale: 0.08, rotate: -70, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                transition={{ duration: 1.5, ease: [0.65, 0, 0.2, 1], opacity: { duration: 0.3 } }}
+            >
                 <Backdrop w={w} h={h} tall={tall} />
-            </div>
+            </motion.div>
 
             {w > 0 && (
                 <motion.div
                     className="absolute inset-0 z-[2] pointer-events-none"
-                    initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1.4, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    initial={reduceMotion ? false : { rotate: -95 }}
+                    animate={{ rotate: 0 }}
+                    transition={{ duration: 1.6, ease: [0.65, 0, 0.2, 1] }}
                 >
-                    {places.map((p, i) => <HeroCard key={`${tall}-${i}`} p={p} unit={unit} index={i} />)}
+                    {places.map((p, i) => (
+                        <HeroCard key={`${tall}-${i}`} p={p} unit={unit} index={i} w={w} h={h} intro={!reduceMotion} />
+                    ))}
                 </motion.div>
+            )}
+
+            {/* The lime dot the preloader left behind; it flares and fades as the scene opens */}
+            {!reduceMotion && (
+                <motion.span
+                    className="absolute left-1/2 top-1/2 z-[3] -ml-1 -mt-1 h-2 w-2 rounded-full pointer-events-none"
+                    style={{ background: LIME, boxShadow: `0 0 12px ${LIME}, 0 0 26px rgba(200,255,61,0.6)` }}
+                    initial={{ opacity: 1, scale: 1 }}
+                    animate={{ opacity: 0, scale: 4 }}
+                    transition={{ duration: 0.8, delay: 0.25, ease: "easeOut" }}
+                    aria-hidden="true"
+                />
             )}
             <CornerBrackets />
 
@@ -578,7 +612,7 @@ function HeroGeometric({
                 aria-label="Scroll to the next section"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.3, duration: 0.8 }}
+                transition={{ delay: reduceMotion ? 0.5 : 2.0, duration: 0.8 }}
                 className="absolute bottom-24 sm:bottom-8 md:bottom-[6.5vh] left-1/2 -translate-x-1/2 z-20 grid place-items-center w-12 h-12 md:w-[60px] md:h-[60px] rounded-full border-[1.5px] border-white/85 text-white hover:border-[#c8ff3d] hover:text-[#c8ff3d] hover:shadow-[0_0_18px_rgba(200,255,61,0.45)] transition-colors"
             >
                 <motion.span

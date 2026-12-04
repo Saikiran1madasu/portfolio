@@ -1,137 +1,125 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
 import { motion } from 'framer-motion';
 
-const Preloader = ({ finishLoading }) => {
-    const line1Ref = useRef(null);
-    const line2Ref = useRef(null);
-    const underlineRef = useRef(null);
-    const containerRef = useRef(null);
+// Waits for the real page (window load, fonts, and whatever `waitFor` resolves), never less than MIN_MS
+const MIN_MS = 1600;
 
-    // State to force re-render/re-calc on resize if needed
-    const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+function onWindowLoad() {
+    if (document.readyState === 'complete') return Promise.resolve();
+    return new Promise((res) => window.addEventListener('load', () => res(), { once: true }));
+}
 
+const ROLES = ['UI/UX', 'FULL STACK'];
+
+const Preloader = ({ finishLoading, waitFor }) => {
+    const [progress, setProgress] = useState(0);
+    const [phase, setPhase] = useState('loading'); // loading -> settled -> off
+    const [roleIdx, setRoleIdx] = useState(0);
+    const loaded = useRef(false);
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    // Real loading
     useEffect(() => {
-        // Handle Window Resize
-        const handleResize = () => {
-            setWindowWidth(window.innerWidth);
-        };
+        let alive = true;
+        const start = performance.now();
+        Promise.all([
+            onWindowLoad(),
+            document.fonts ? document.fonts.ready : Promise.resolve(),
+            waitFor ? waitFor().catch(() => {}) : Promise.resolve(),
+        ]).then(() => {
+            const wait = Math.max(0, MIN_MS - (performance.now() - start));
+            setTimeout(() => { if (alive) loaded.current = true; }, wait);
+        });
+        return () => { alive = false; };
+    }, [waitFor]);
 
-        window.addEventListener('resize', handleResize);
-
-        const tl = gsap.timeline({
-            onComplete: () => {
-                finishLoading();
+    // Counter: creeps toward 90% while loading, runs to 100% once everything is in
+    useEffect(() => {
+        let raf;
+        let p = 0;
+        const tick = () => {
+            const target = loaded.current ? 100 : 90;
+            p += (target - p) * (loaded.current ? 0.14 : 0.025);
+            if (loaded.current && p > 99.4) p = 100;
+            setProgress(p);
+            if (p >= 100) {
+                setPhase('settled');
+                return;
             }
-        });
+            raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, []);
 
-        // Initial state
-        gsap.set([line1Ref.current, line2Ref.current], {
-            strokeDasharray: 2000,
-            strokeDashoffset: 2000,
-            fill: 'transparent',
-            stroke: 'white',
-            strokeWidth: 2
-        });
+    // Roles swap while it loads
+    useEffect(() => {
+        const id = setInterval(() => setRoleIdx((i) => (i + 1) % ROLES.length), 700);
+        return () => clearInterval(id);
+    }, []);
 
-        // Underline initial state
-        const underlineLength = underlineRef.current.getTotalLength();
-        gsap.set(underlineRef.current, {
-            strokeDasharray: underlineLength,
-            strokeDashoffset: underlineLength,
-            stroke: 'white',
-            strokeWidth: 4,
-            fill: 'none',
-            strokeLinecap: 'round'
-        });
+    // 100% -> short hold -> monitor switch-off -> hand over to the home page
+    useEffect(() => {
+        if (phase === 'settled') {
+            const t = setTimeout(() => setPhase('off'), reduce ? 0 : 380);
+            return () => clearTimeout(t);
+        }
+        if (phase === 'off') {
+            const t = setTimeout(finishLoading, reduce ? 0 : 720);
+            return () => clearTimeout(t);
+        }
+    }, [phase, finishLoading, reduce]);
 
-        // Animation - Fastest Speed
-        // Line 1: Madasu Sai Kiran
-        tl.to(line1Ref.current, {
-            strokeDashoffset: 0,
-            duration: 0.5,
-            ease: 'power1.inOut'
-        })
-            .to(line1Ref.current, {
-                fill: 'white',
-                duration: 0.2,
-                ease: 'power2.out'
-            }, "-=0.1");
-
-        // Line 2: Portfolio
-        tl.to(line2Ref.current, {
-            strokeDashoffset: 0,
-            duration: 0.4,
-            ease: 'power1.inOut'
-        }, "-=0.3")
-            .to(line2Ref.current, {
-                fill: 'white',
-                duration: 0.2,
-                ease: 'power2.out'
-            }, "-=0.1");
-
-        // Underline
-        tl.to(underlineRef.current, {
-            strokeDashoffset: 0,
-            duration: 0.3,
-            ease: 'power2.out'
-        }, "-=0.1")
-            // Container Fade Out
-            .to(containerRef.current, {
-                opacity: 0,
-                duration: 0.3,
-                ease: 'power2.inOut',
-                delay: 0.05
-            });
-
-        return () => window.removeEventListener('resize', handleResize);
-    }, [finishLoading]);
+    const pct = Math.floor(progress);
+    const glitching = phase !== 'settled' || pct < 100;
 
     return (
         <motion.div
-            ref={containerRef}
-            className="preloader-container"
+            className="glitch-loader"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            role="status"
+            aria-label={`Loading ${pct}%`}
         >
-            <div className="preloader-content-stacked">
-                <svg
-                    viewBox="0 0 800 400"
-                    className="preloader-svg-stacked"
-                    preserveAspectRatio="xMidYMid meet"
-                >
-                    {/* Line 1: Madasu Sai Kiran */}
-                    <text
-                        ref={line1Ref}
-                        x="50%"
-                        y="35%"
-                        dominantBaseline="middle"
-                        textAnchor="middle"
-                        className="preloader-text-line1"
-                    >
-                        Madasu Sai Kiran
-                    </text>
+            <motion.div
+                className="glitch-screen"
+                animate={
+                    phase === 'off'
+                        ? { scaleY: [1, 0.006, 0.006], scaleX: [1, 1, 0], filter: ['brightness(1)', 'brightness(3)', 'brightness(3)'] }
+                        : { scaleY: 1, scaleX: 1 }
+                }
+                transition={{ duration: 0.55, times: [0, 0.55, 1], ease: 'easeIn' }}
+            >
+                <div className="glitch-scan" aria-hidden="true" />
+                <div className="glitch-corners" aria-hidden="true"><i /><i /><i /><i /></div>
 
-                    {/* Line 2: Portfolio */}
-                    <text
-                        ref={line2Ref}
-                        x="50%"
-                        y="65%"
-                        dominantBaseline="middle"
-                        textAnchor="middle"
-                        className="preloader-text-line2"
-                    >
-                        Portfolio
-                    </text>
+                <div className="glitch-center">
+                    <h2 className={`glitch-name ${glitching ? 'is-glitching' : ''}`} data-text="SAI KIRAN">SAI KIRAN</h2>
 
-                    {/* Underline under Portfolio */}
-                    <path
-                        ref={underlineRef}
-                        d="M 280 290 Q 400 310, 520 285"
-                        className="preloader-underline"
-                    />
-                </svg>
-            </div>
+                    <p className={`glitch-role ${pct > 35 ? 'is-on' : ''}`}>
+                        <span className="glitch-bracket">[</span>
+                        <span className="glitch-lime" data-text={ROLES[roleIdx]}>{ROLES[roleIdx]}</span>
+                        <span className="glitch-sky">DESIGNER</span>
+                        <span className="glitch-bracket">]</span>
+                    </p>
+
+                    <div className="glitch-bar" aria-hidden="true">
+                        <span style={{ transform: `scaleX(${progress / 100})` }} />
+                    </div>
+                    <p className="glitch-count">[ {pct >= 100 ? 'READY' : `LOADING ${String(pct).padStart(3, '0')}%`} ]</p>
+                </div>
+            </motion.div>
+
+            {/* What's left after the screen switches off: a lime dot, which the home intro grows from */}
+            {phase === 'off' && (
+                <motion.span
+                    className="glitch-dot"
+                    initial={{ opacity: 0, scale: 0.4 }}
+                    animate={{ opacity: [0, 1, 1], scale: [0.4, 1.4, 1] }}
+                    transition={{ duration: 0.6, delay: 0.3 }}
+                    aria-hidden="true"
+                />
+            )}
         </motion.div>
     );
 };

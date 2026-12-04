@@ -16,6 +16,19 @@ const FloatingDock = lazy(() => import('./components/FloatingDock'));
 const PersonalProjectsSection = lazy(() => import('./components/PersonalProjectsSection'));
 const ProjectDetailPage = lazy(() => import('./components/ProjectDetailPage'));
 
+// The preloader stays up until these sections are downloaded too
+const preloadSections = () =>
+    Promise.all([
+        import('./components/AboutSection2'),
+        import('./components/SkillsSection'),
+        import('./components/PersonalProjectsSection'),
+        import('./components/ProjectsSection'),
+        import('./components/CertificationsSection'),
+        import('./components/TextSection'),
+        import('./components/Footer'),
+        import('./components/FloatingDock'),
+    ]);
+
 // FadeInWrapper component for smooth section transitions
 const FadeInWrapper = ({ children }) => (
     <motion.div
@@ -44,13 +57,13 @@ function HomePage() {
         <div className="app-container">
             <AnimatePresence mode="wait">
                 {loading ? (
-                    <Preloader key="preloader" finishLoading={finishLoading} />
+                    <Preloader key="preloader" finishLoading={finishLoading} waitFor={preloadSections} />
                 ) : (
                     <motion.div
                         key="home"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ duration: 0.6, ease: "easeInOut" }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
                         className="w-full relative"
                     >
                         <HeroGeometric
