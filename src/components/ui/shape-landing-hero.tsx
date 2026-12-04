@@ -197,8 +197,6 @@ const WIDE: Place[] = [
     { kind: "chart", s: 0.92, rz: -8, ry: -26, glow: "sky", fade: "to top left" },
     { kind: "grid4", s: 1.0, rz: 14, ry: -18, dim: true },
     { kind: "browser2", s: 0.92, rz: 16, ry: -24, glow: "sky", fade: "to top left" },
-    { kind: "profile", s: 1.0, rz: -10, ry: -6, dim: true },
-    { kind: "tiles", s: 1, rz: 0, ry: 0, dim: true },
     { kind: "phone", s: 1.02, rz: -21, ry: 18, glow: "lime", fade: "to top right" },
     { kind: "bars", s: 1.0, rz: 10, ry: 10, dim: true },
 ];
@@ -508,7 +506,7 @@ function HeroGeometric({
         // (its longer side, so it holds wherever the ring turns), and if they would crowd, all shrink a bit
         const sizes = places.map((p) => Math.hypot(...CARD_SIZE[p.kind]) * p.s * unit);
         const sum = sizes.reduce((a, b) => a + b, 0);
-        const fit = Math.min(1, (at.total * 0.55) / sum);
+        const fit = Math.min(1.25, (at.total * 0.52) / sum);
         const gap = (at.total - sum * fit) / sizes.length;
         const offs = [0];
         for (let i = 1; i < sizes.length; i++) offs.push(offs[i - 1] + ((sizes[i - 1] + sizes[i]) / 2) * fit + gap);
