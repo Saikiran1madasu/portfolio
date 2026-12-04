@@ -1,11 +1,33 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 
-// Pen-tool preloader: a design cursor traces "SAI KIRAN" as an outline while the page loads,
-// the outline gets a Figma-style selection box and fills white at 100%, then it all shrinks into a lime dot.
+// Pen-tool preloader, drawn like a real vector editor: the pen tip draws an "SK" monogram along its actual
+// bezier path, anchor points drop in as it passes them, the active point shows its handles, and at 100% the
+// shape gets a selection box with a size badge, fills, and the name appears. Then everything shrinks into
+// a lime dot for the home intro.
 // Waits for the real page (window load, fonts, and whatever `waitFor` resolves), never less than MIN_MS.
-const MIN_MS = 1800;
-const ROLES = ['UI/UX', 'FULL STACK'];
+const MIN_MS = 2000;
+
+// Monogram, in a 240 x 140 artboard. Two subpaths: S, then K.
+// Each stroke is its own path so it draws in order (browsers restart dashes on every subpath)
+const STROKES = [
+    'M 92 32 C 82 14 32 12 30 40 C 28 66 94 60 94 94 C 94 128 36 130 22 108',
+    'M 130 18 L 130 122',
+    'M 212 18 L 142 76 L 216 122',
+];
+const PATH = STROKES.join(' ');
+// Anchor points with their bezier handles (in / out), the way a vector editor shows them
+const ANCHORS = [
+    { x: 92, y: 32, out: [82, 14] },
+    { x: 30, y: 40, in: [32, 12], out: [28, 66] },
+    { x: 94, y: 94, in: [94, 60], out: [94, 128] },
+    { x: 22, y: 108, in: [36, 130] },
+    { x: 130, y: 18 },
+    { x: 130, y: 122 },
+    { x: 212, y: 18 },
+    { x: 142, y: 76 },
+    { x: 216, y: 122 },
+];
 
 function onWindowLoad() {
     if (document.readyState === 'complete') return Promise.resolve();
@@ -15,15 +37,14 @@ function onWindowLoad() {
 const Preloader = ({ finishLoading, waitFor }) => {
     const root = useRef(null);
     const stage = useRef(null);
-    const nameBox = useRef(null);
-    const outline = useRef(null);
-    const fill = useRef(null);
+    const strokeEls = useRef([]);
+    const fillPath = useRef(null);
+    const anchorEls = useRef([]);
+    const handleIn = useRef(null);
+    const handleOut = useRef(null);
     const pen = useRef(null);
-    const handles = useRef(null);
     const select = useRef(null);
-    const guides = useRef(null);
-    const role = useRef(null);
-    const roleText = useRef(null);
+    const name = useRef(null);
     const count = useRef(null);
     const dot = useRef(null);
     const finishRef = useRef(finishLoading);
@@ -33,54 +54,98 @@ const Preloader = ({ finishLoading, waitFor }) => {
         const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         let alive = true;
         const state = { p: 0 };
+        const els = strokeEls.current;
+        const lens = els.map((e) => e.getTotalLength());
+        const starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0));
+        const total = lens.reduce((a, b) => a + b, 0);
+        // Point on the whole drawing at a given length
+        const pointAt = (len) => {
+            let i = els.length - 1;
+            while (i > 0 && len < starts[i]) i--;
+            return els[i].getPointAtLength(Math.min(lens[i], Math.max(0.01, len - starts[i])));
+        };
+
+        // Where along the drawing each anchor sits
+        const at = ANCHORS.map((a) => {
+            let best = 0;
+            let dist = Infinity;
+            for (let i = 0; i <= 800; i++) {
+                const l = (i / 800) * total;
+                const pt = pointAt(l);
+                const d = (pt.x - a.x) ** 2 + (pt.y - a.y) ** 2;
+                if (d < dist) { dist = d; best = l; }
+            }
+            return best;
+        });
+
+        const setHandle = (line, a, h) => {
+            if (!h) { line.setAttribute('opacity', '0'); return; }
+            line.setAttribute('opacity', '1');
+            line.querySelector('line').setAttribute('x1', a.x);
+            line.querySelector('line').setAttribute('y1', a.y);
+            line.querySelector('line').setAttribute('x2', h[0]);
+            line.querySelector('line').setAttribute('y2', h[1]);
+            line.querySelector('circle').setAttribute('cx', h[0]);
+            line.querySelector('circle').setAttribute('cy', h[1]);
+        };
+
+        let active = -1;
+        const render = () => {
+            const len = (state.p / 100) * total;
+            els.forEach((e, i) => {
+                const drawn = Math.min(lens[i], Math.max(0, len - starts[i]));
+                e.style.strokeDashoffset = `${lens[i] - drawn}`;
+            });
+            const tip = pointAt(len);
+            pen.current.setAttribute('transform', `translate(${tip.x} ${tip.y})`);
+            // Anchors appear as the pen reaches them; the latest one is "selected" and shows its handles
+            let last = -1;
+            at.forEach((l, i) => {
+                const on = len >= l - 0.5;
+                anchorEls.current[i].setAttribute('opacity', on ? '1' : '0');
+                if (on) last = i;
+            });
+            if (last !== active) {
+                anchorEls.current.forEach((a, i) => a.classList.toggle('is-active', i === last));
+                const a = ANCHORS[last];
+                setHandle(handleIn.current, a || {}, a && a.in);
+                setHandle(handleOut.current, a || {}, a && a.out);
+                active = last;
+            }
+            const pct = Math.floor(state.p);
+            count.current.textContent = pct >= 100 ? 'READY' : `${String(pct).padStart(3, '0')}%`;
+            root.current.setAttribute('aria-label', `Loading ${pct}%`);
+        };
 
         const ctx = gsap.context(() => {
-            const render = () => {
-                const pct = Math.floor(state.p);
-                // Outline is revealed up to the pen; the pen sits on the leading edge
-                outline.current.style.clipPath = `inset(-20% ${100 - state.p}% -20% 0)`;
-                pen.current.style.left = `${state.p}%`;
-                count.current.textContent = `[ ${pct >= 100 ? 'READY' : `${String(pct).padStart(3, '0')}%`} ]`;
-                root.current.setAttribute('aria-label', `Loading ${pct}%`);
-            };
-
-            // Guides draw in first, like a fresh artboard
-            gsap.fromTo(guides.current.children, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'power3.out', stagger: 0.08 });
-            gsap.fromTo(pen.current, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, delay: 0.15 });
-
-            const loops = [];
-            if (!reduce) {
-                // The pen bobs over the letter shapes and keeps tweaking its bezier handles
-                loops.push(gsap.to(pen.current, { y: -14, duration: 0.22, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-                loops.push(gsap.fromTo(handles.current, { rotation: -28 }, { rotation: 32, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-            }
-
-            // Counter creeps toward 90% while the page loads...
-            const creep = gsap.to(state, { p: 90, duration: 7, ease: 'power2.out', onUpdate: render });
+            els.forEach((e, i) => { e.style.strokeDasharray = `${lens[i]}`; e.style.strokeDashoffset = `${lens[i]}`; });
+            gsap.fromTo('.pen-artboard', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
             render();
 
+            // Drawing creeps toward 90% while the page loads, at an even hand-drawn pace...
+            const creep = gsap.to(state, { p: 90, duration: 6, ease: 'power1.out', onUpdate: render });
+
             const done = () => {
-                loops.forEach((t) => t.kill());
                 const tl = gsap.timeline({ onComplete: () => finishRef.current() });
-                // Selection box snaps around the name, outline fills white, role appears
-                tl.to(pen.current, { y: 0, duration: 0.15 })
-                    .fromTo(select.current, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(2)' }, 0)
-                    .to(fill.current, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0.15)
-                    .fromTo(role.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, 0.2)
-                    // Cursor "clicks"
-                    .to(pen.current, { scale: 0.8, duration: 0.08, yoyo: true, repeat: 1 }, 0.5);
-                // Role flips once to the second title
-                tl.call(() => { roleText.current.textContent = ROLES[1]; }, null, 0.85);
+                tl.set([handleIn.current, handleOut.current], { opacity: 0 })
+                    .to(pen.current, { opacity: 0, duration: 0.15 })
+                    // Selection box with its size badge snaps around the shape, anchors hide
+                    .to(anchorEls.current, { opacity: 0, duration: 0.15 }, 0.1)
+                    .fromTo(select.current, { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.1)
+                    // Shape fills, the name and role come in under it
+                    .to(fillPath.current, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0.25)
+                    .to(strokeEls.current, { opacity: 0, duration: 0.3 }, 0.3)
+                    .fromTo(name.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.3);
                 if (reduce) return;
-                tl.to({}, { duration: 0.15 })
+                tl.to({}, { duration: 0.45 })
+                    .to(select.current, { opacity: 0, duration: 0.15 })
                     // Everything shrinks into the centre and leaves a lime dot for the home intro
                     .to(stage.current, { scale: 0, opacity: 0, duration: 0.45, ease: 'power3.in' })
-                    .to('.glitch-corners', { opacity: 0, duration: 0.3 }, '<')
                     .fromTo(dot.current, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.4, duration: 0.18, ease: 'power2.out' }, '-=0.1')
                     .to(dot.current, { scale: 1, duration: 0.18, ease: 'power2.inOut' });
             };
 
-            // ...and runs to 100% once everything is actually in
+            // ...and finishes once everything is actually in
             const start = performance.now();
             Promise.all([
                 onWindowLoad(),
@@ -93,8 +158,8 @@ const Preloader = ({ finishLoading, waitFor }) => {
                     creep.kill();
                     gsap.to(state, {
                         p: 100,
-                        duration: reduce ? 0 : 0.5,
-                        ease: 'power2.out',
+                        duration: reduce ? 0 : 0.6,
+                        ease: 'power1.inOut',
                         onUpdate: render,
                         onComplete: () => { render(); done(); },
                     });
@@ -109,39 +174,76 @@ const Preloader = ({ finishLoading, waitFor }) => {
     }, [waitFor]);
 
     return (
-        <div ref={root} className="glitch-loader" role="status" aria-label="Loading 0%">
-            <div className="glitch-corners" aria-hidden="true"><i /><i /><i /><i /></div>
-
+        <div ref={root} className="glitch-loader pen-canvas" role="status" aria-label="Loading 0%">
             <div ref={stage} className="pen-stage">
-                <div ref={nameBox} className="pen-name">
-                    {/* Artboard guides: cap height and baseline */}
-                    <div ref={guides} className="pen-guides" aria-hidden="true"><i /><i /></div>
-                    <h2 ref={outline} className="pen-word pen-word--outline">SAI KIRAN</h2>
-                    <h2 ref={fill} className="pen-word pen-word--fill" aria-hidden="true">SAI KIRAN</h2>
-                    {/* Figma-style selection box */}
-                    <div ref={select} className="pen-select" aria-hidden="true"><b /><b /><b /><b /></div>
-                    {/* Pen cursor riding the leading edge */}
-                    <div ref={pen} className="pen-cursor" aria-hidden="true">
-                        <svg width="64" height="64" viewBox="-32 -32 64 64" overflow="visible">
-                            <g ref={handles}>
-                                <line x1="-22" y1="0" x2="22" y2="0" stroke="#7cc4ff" strokeWidth="1" />
-                                <circle cx="-22" cy="0" r="3" fill="#000" stroke="#7cc4ff" strokeWidth="1.2" />
-                                <circle cx="22" cy="0" r="3" fill="#000" stroke="#7cc4ff" strokeWidth="1.2" />
+                <div className="pen-artboard">
+                    <span className="pen-frame-label" aria-hidden="true">Logo / SK</span>
+                    <svg className="pen-svg" viewBox="-12 -12 264 164" aria-hidden="true">
+                        {/* Filled shape, shown at the end */}
+                        <path ref={fillPath} d={PATH} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+                        {/* The stroke the pen is drawing */}
+                        {STROKES.map((d, i) => (
+                            <path key={i} ref={(r) => { strokeEls.current[i] = r; }} d={d} fill="none" stroke="#c8ff3d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        ))}
+
+                        {/* Bezier handles of the active anchor */}
+                        <g ref={handleIn} opacity="0"><line stroke="#7cc4ff" strokeWidth="0.9" /><circle r="2.6" fill="#0b0b0e" stroke="#7cc4ff" strokeWidth="1" /></g>
+                        <g ref={handleOut} opacity="0"><line stroke="#7cc4ff" strokeWidth="0.9" /><circle r="2.6" fill="#0b0b0e" stroke="#7cc4ff" strokeWidth="1" /></g>
+
+                        {/* Anchor points */}
+                        {ANCHORS.map((a, i) => (
+                            <rect
+                                key={i}
+                                ref={(r) => { anchorEls.current[i] = r; }}
+                                className="pen-anchor"
+                                x={a.x - 3.2}
+                                y={a.y - 3.2}
+                                width="6.4"
+                                height="6.4"
+                                opacity="0"
+                            />
+                        ))}
+
+                        {/* Selection box with size badge */}
+                        <g ref={select} opacity="0">
+                            <rect x="14" y="8" width="210" height="128" fill="none" stroke="#7cc4ff" strokeWidth="1" />
+                            {[[14, 8], [224, 8], [14, 136], [224, 136]].map(([x, y]) => (
+                                <rect key={`${x}-${y}`} x={x - 3} y={y - 3} width="6" height="6" fill="#fff" stroke="#7cc4ff" strokeWidth="1" />
+                            ))}
+                            <rect x="91" y="143" width="56" height="13" rx="2" fill="#7cc4ff" />
+                            <text x="119" y="152.5" textAnchor="middle" fontSize="7.5" fontFamily="ui-sans-serif, system-ui" fill="#06121c">210 × 128</text>
+                        </g>
+
+                        {/* Pen cursor: the nib's tip sits exactly on the drawing point */}
+                        <g ref={pen}>
+                            <g transform="translate(1 -1)">
+                                <path
+                                    d="M 0 0 L 4 -11 L 11 -18 L 18 -11 L 11 -4 Z"
+                                    fill="#fff"
+                                    stroke="#000"
+                                    strokeWidth="1"
+                                    strokeLinejoin="round"
+                                />
+                                <line x1="0" y1="0" x2="7" y2="-7" stroke="#000" strokeWidth="0.9" />
+                                <circle cx="7.6" cy="-7.6" r="1.4" fill="#000" />
+                                <path d="M 11 -18 L 14 -21 L 21 -14 L 18 -11" fill="#fff" stroke="#000" strokeWidth="1" strokeLinejoin="round" />
                             </g>
-                            <rect x="-3.5" y="-3.5" width="7" height="7" fill="#fff" stroke="#7cc4ff" strokeWidth="1.2" />
-                            {/* Pen nib */}
-                            <path d="M 8 -26 L 8 -8 L 12 -12 L 15.5 -5 L 18.5 -6.5 L 15 -13.5 L 21 -13.5 Z" fill="#fff" stroke="#000" strokeWidth="1" strokeLinejoin="round" />
-                        </svg>
-                    </div>
+                        </g>
+                    </svg>
                 </div>
 
-                <p ref={role} className="glitch-role pen-role">
-                    <span className="glitch-bracket">[</span>
-                    <span ref={roleText} className="glitch-lime">{ROLES[0]}</span>
-                    <span className="glitch-sky">DESIGNER</span>
-                    <span className="glitch-bracket">]</span>
-                </p>
-                <p ref={count} className="glitch-count">[ 000% ]</p>
+                <div ref={name} className="pen-name-block" style={{ opacity: 0 }}>
+                    <p className="pen-title">SAI KIRAN</p>
+                    <p className="glitch-role pen-role" style={{ opacity: 1 }}>
+                        <span className="glitch-bracket">[</span>
+                        <span className="glitch-lime">UI/UX</span>
+                        <span className="glitch-bracket">+</span>
+                        <span className="glitch-lime">FULL STACK</span>
+                        <span className="glitch-sky">DESIGNER</span>
+                        <span className="glitch-bracket">]</span>
+                    </p>
+                </div>
+                <p className="glitch-count pen-count">[ <span ref={count}>000%</span> ]</p>
             </div>
 
             {/* What's left after the stage shrinks away: a lime dot, which the home intro grows from */}

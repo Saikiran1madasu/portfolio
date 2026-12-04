@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useInView, useMotionValue, useTransform, animate, AnimatePresence } from "framer-motion";
-import { Lock } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import DecryptedText from "./ui/DecryptedText";
 
 const stats = [
@@ -70,35 +70,35 @@ export default function ProjectsSection() {
                             <span className="block mt-1">Across Digital Experiences.</span>
                         </h2>
 
-                        {/* Company work can't be shown here (office policy), so say so up front */}
+                        {/* Company work can't be shown here (office policy): one editorial line and a round CTA */}
                         <motion.div
                             initial={{ opacity: 0, y: 16 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                            className="group mx-auto mt-10 max-w-3xl rounded-[32px] bg-gradient-to-b from-white/15 to-white/5 p-1.5 text-left shadow-2xl backdrop-blur-xl"
+                            className="mx-auto mt-14 max-w-4xl border-t border-white/10 pt-8 text-left"
                         >
-                            {/* Same double-glass look as the stat cards */}
-                            <div className="relative flex flex-col gap-5 overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-tr from-[#2b1a10] via-[#151210] to-[#0d0d0d] p-6 sm:flex-row sm:items-center md:p-7">
-                                <div className="pointer-events-none absolute -left-10 -top-16 h-48 w-48 rounded-full bg-neon/20 blur-[60px] transition-opacity duration-500 group-hover:opacity-80" />
-                                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl border border-neon/30 bg-gradient-to-br from-neon/20 to-neon/5">
-                                    <Lock className="size-6 text-neon" aria-hidden />
-                                </div>
-                                <div className="relative flex-1">
-                                    <span className="mb-2 inline-block rounded-full border border-neon/30 bg-neon/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-neon">
-                                        Under NDA
-                                    </span>
-                                    <p className="text-sm leading-relaxed text-white/70 md:text-base">
-                                        My company projects are <span className="text-white">live products</span>, but under my
-                                        company&apos;s policy I can&apos;t showcase them here. I&apos;m happy to walk you through
-                                        my role and process in an interview.
+                            <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/45">Under NDA</span>
+                                    <p className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl md:text-5xl">
+                                        Some of my best
+                                        <br />
+                                        work is <em className="font-bold text-neon">private.</em>
+                                    </p>
+                                    <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60 md:text-base">
+                                        My company projects are live products, kept under NDA. Ask me for the story behind them in an interview.
                                     </p>
                                 </div>
                                 <a
                                     href="mailto:saikiran123.madasu@gmail.com"
-                                    className="relative shrink-0 self-start rounded-full bg-gradient-to-r from-neon to-neon-blue px-5 py-3 text-sm font-semibold text-black transition-transform duration-200 hover:-translate-y-0.5 sm:self-center"
+                                    aria-label="Let's talk about my company work"
+                                    className="group flex shrink-0 flex-col items-center gap-3 self-start sm:self-center"
                                 >
-                                    Let&apos;s talk →
+                                    <span className="grid size-20 place-items-center rounded-full bg-neon text-black shadow-[0_0_30px_rgba(200,255,61,0.25)] transition-transform duration-300 group-hover:scale-105 md:size-24">
+                                        <ArrowUpRight className="size-8 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:size-9" strokeWidth={2.2} />
+                                    </span>
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-neon">Let&apos;s talk</span>
                                 </a>
                             </div>
                         </motion.div>

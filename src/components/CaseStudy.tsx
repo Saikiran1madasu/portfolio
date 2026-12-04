@@ -247,7 +247,7 @@ function IdeaCards({ items, color }: { items: Point[]; color: string }) {
     );
 }
 
-function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
+function PersonaCard({ persona, color, color2 }: { persona: Persona; color: string; color2: string }) {
     return (
         <motion.article {...reveal} className="relative rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent overflow-hidden grid md:grid-cols-[minmax(0,300px)_1fr]">
             {persona.image && (
@@ -261,6 +261,7 @@ function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
                     {persona.role}
                 </span>
                 <h3 className="text-3xl md:text-4xl font-bold text-white mt-3">{persona.name}</h3>
+                {persona.bio && <p className="mt-3 text-white/60 text-sm md:text-base leading-relaxed max-w-2xl">{persona.bio}</p>}
                 {persona.facts.length > 0 && (
                     <dl className="mt-4 flex flex-wrap gap-2">
                         {persona.facts.map((f) => (
@@ -283,6 +284,32 @@ function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
                         <p className="text-white/60 text-sm leading-relaxed">{persona.motivation}</p>
                     </>
                 )}
+                {(persona.techComfort || persona.devices?.length || persona.apps?.length) && (
+                    <div className="mt-6 grid sm:grid-cols-3 gap-4">
+                        {persona.techComfort && (
+                            <div>
+                                <p className="mb-2 text-xs uppercase tracking-[0.25em] text-white/40">Tech comfort</p>
+                                <div className="flex gap-1.5" aria-label={`${persona.techComfort} out of 5`}>
+                                    {[1, 2, 3, 4, 5].map((n) => (
+                                        <span key={n} className="h-1.5 w-7 rounded-full" style={{ background: n <= (persona.techComfort || 0) ? color : 'rgba(255,255,255,0.1)' }} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        {[['Devices', persona.devices], ['Apps they use', persona.apps]].map(([label, list]) =>
+                            list && (list as string[]).length ? (
+                                <div key={label as string}>
+                                    <p className="mb-2 text-xs uppercase tracking-[0.25em] text-white/40">{label as string}</p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {(list as string[]).map((d) => (
+                                            <span key={d} className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-xs text-white/70">{d}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : null
+                        )}
+                    </div>
+                )}
                 <div className="mt-8 grid sm:grid-cols-2 gap-4">
                     <div className="rounded-2xl bg-white/[0.03] p-5">
                         <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em]" style={{ color }}><Target className="size-3.5" /> Goals</p>
@@ -291,12 +318,35 @@ function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
                         </ul>
                     </div>
                     <div className="rounded-2xl bg-white/[0.03] p-5">
-                        <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-neon-blue/80"><AlertCircle className="size-3.5" /> Frustrations</p>
+                        <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em]" style={{ color: color2 }}><AlertCircle className="size-3.5" /> Frustrations</p>
                         <ul className="space-y-2.5 text-white/65 text-sm leading-relaxed">
-                            {persona.painPoints.map((p, i) => <li key={i} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-neon-blue/50" />{p}</li>)}
+                            {persona.painPoints.map((p, i) => <li key={i} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full" style={{ background: color2 }} />{p}</li>)}
                         </ul>
                     </div>
                 </div>
+                {persona.behaviours && persona.behaviours.length > 0 && (
+                    <div className="mt-4 rounded-2xl bg-white/[0.03] p-5">
+                        <p className="mb-3 text-xs uppercase tracking-[0.25em] text-white/40">Behaviours</p>
+                        <ul className="grid sm:grid-cols-3 gap-3 text-white/65 text-sm leading-relaxed">
+                            {persona.behaviours.map((b, i) => <li key={i} className="border-l pl-3" style={{ borderColor: `${color}55` }}>{b}</li>)}
+                        </ul>
+                    </div>
+                )}
+                {persona.day && persona.day.length > 0 && (
+                    <div className="mt-6">
+                        <p className="mb-4 text-xs uppercase tracking-[0.25em] text-white/40">A day in their life</p>
+                        <ol className="relative grid sm:grid-cols-4 gap-4 sm:gap-3">
+                            <span className="hidden sm:block absolute left-0 right-0 top-[5px] h-px bg-white/10" aria-hidden="true" />
+                            {persona.day.map((d) => (
+                                <li key={d.time} className="relative pl-5 sm:pl-0 sm:pt-6">
+                                    <span className="absolute left-0 top-1 sm:top-0 size-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}88` }} />
+                                    <span className="block font-mono text-xs" style={{ color }}>{d.time}</span>
+                                    <span className="block mt-1 text-white/65 text-sm leading-snug">{d.moment}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                )}
             </div>
         </motion.article>
     );
@@ -433,6 +483,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
     if (!cs) return null;
 
     const c = project.color;
+    const c2 = project.color2;
     const meta = [
         { label: 'Type', value: cs.type },
         { label: 'Platform', value: cs.platform },
@@ -529,7 +580,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                         <Label>{cs.define.personas.length > 1 ? 'Personas' : 'Persona'}</Label>
                         <div className="mb-8"><Body value={cs.define.personaIntro} /></div>
                         <div className="space-y-8">
-                            {cs.define.personas.map((p) => <PersonaCard key={p.name} persona={p} color={c} />)}
+                            {cs.define.personas.map((p) => <PersonaCard key={p.name} persona={p} color={c} color2={c2} />)}
                         </div>
                     </>
                 )}
@@ -583,8 +634,8 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                                     transition={{ ...reveal.transition, delay: i * 0.06 }}
                                     className="grid md:grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)] gap-2 md:gap-6 items-start px-6 md:px-8 py-6"
                                 >
-                                    <p className="flex items-start gap-3 text-neon-blue/80 font-medium">
-                                        <AlertCircle className="size-4 shrink-0 mt-1 text-neon-blue/70" />
+                                    <p className="flex items-start gap-3 font-medium" style={{ color: c2 }}>
+                                        <AlertCircle className="size-4 shrink-0 mt-1" />
                                         {s.problem}
                                     </p>
                                     <ArrowRight className="hidden md:block size-5 mt-0.5" style={{ color: c }} />

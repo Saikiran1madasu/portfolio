@@ -55,10 +55,20 @@ export interface Persona {
     role: string;
     image?: string;
     quote?: string;
+    /** One or two sentences on who they are */
+    bio?: string;
     facts: { label: string; value: string }[];
+    /** 1 to 5: how comfortable they are with apps and new tech */
+    techComfort?: number;
+    devices?: string[];
+    /** Apps they already use, so the design meets their habits */
+    apps?: string[];
     motivation?: string;
     goals: string[];
     painPoints: string[];
+    behaviours?: string[];
+    /** A typical day, as short time-stamped moments */
+    day?: { time: string; moment: string }[];
 }
 
 export interface Visual {
@@ -133,23 +143,20 @@ const caseStudies: Record<string, CaseStudy> = {
                 "I developed a user persona from my research to represent the target audience. This persona helped guide my design decisions, ensuring the final product met the users' needs and preferences.",
             personas: [
                 {
-                    name: 'Emma',
-                    role: 'College Student',
+                    name: "Emma",
+                    role: "Design Student & Freelancer",
                     image: edguruPersona,
-                    quote: 'Wanting to stay competitive in her field by learning the latest design tools and techniques.',
-                    facts: [
-                        { label: 'Age', value: '22' },
-                        { label: 'Gender', value: 'Female' },
-                    ],
-                    goals: [
-                        'Improve her skills in web design and user experience.',
-                        'Find flexible online courses that fit around her freelance work schedule.',
-                        'Prefers courses with a hands-on approach and real-world applications.',
-                    ],
-                    painPoints: [
-                        'Finds it difficult to commit to long, traditional courses due to her unpredictable work hours.',
-                        'Needs a website with an intuitive layout to quickly find courses that match her interests.',
-                    ],
+                    quote: "I learn best in short bursts between client work. Give me a 20-minute lesson I can use the same evening.",
+                    bio: "Final-year communication design student in Pune who already takes small web projects. She treats online courses as a way to keep up with tools her college syllabus hasn't caught up with.",
+                    facts: [{"label": "Age", "value": "21"}, {"label": "Location", "value": "Pune"}, {"label": "Studies", "value": "B.Des, final year"}, {"label": "Works", "value": "~15 hrs/week freelance"}, {"label": "Budget", "value": "₹1,500 a month on learning"}],
+                    techComfort: 5,
+                    devices: ["MacBook Air", "iPad with Pencil", "Android phone"],
+                    apps: ["Figma", "Notion", "YouTube", "Behance"],
+                    motivation: "Building a portfolio strong enough to land a product design job before graduation, without dropping her paying clients.",
+                    goals: ["Pick up UX research and prototyping skills her degree only touches on.", "Finish courses in small chunks that fit around unpredictable client deadlines.", "Earn certificates she can show on LinkedIn and in her portfolio."],
+                    painPoints: ["Course catalogues with hundreds of near-identical titles and no way to compare them.", "Enrolment flows that ask for too much before she can even preview a lesson.", "Getting stuck at 1 a.m. with nobody to ask."],
+                    behaviours: ["Saves courses to a wishlist and compares them over a few days before paying.", "Watches lessons at 1.5x speed and skips anything she already knows.", "Reads reviews from other students before trusting an instructor."],
+                    day: [{"time": "08:30", "moment": "Lectures and studio work at college."}, {"time": "14:00", "moment": "Client calls and quick design fixes."}, {"time": "19:30", "moment": "One short lesson on her iPad after dinner."}, {"time": "23:00", "moment": "Practises the new skill on a portfolio piece."}],
                 },
             ],
         },
@@ -229,22 +236,20 @@ const caseStudies: Record<string, CaseStudy> = {
                 "Based on my research, I created a user persona to represent the target audience. She served as a reference throughout the design process, guiding my decisions so the final product aligned with users' needs and preferences.",
             personas: [
                 {
-                    name: 'Rikitha',
-                    role: 'College Student',
+                    name: "Rikitha",
+                    role: "MBA Student & Weekend Gamer",
                     image: rummyPersona,
-                    quote: 'Tech-savvy, social, and goal-oriented. Enjoys challenges but prefers things to be simple and easy to use.',
-                    facts: [
-                        { label: 'Age', value: '25' },
-                        { label: 'Gender', value: 'Female' },
-                    ],
-                    goals: [
-                        'Improve her gaming skills and engage with other players on a fun, competitive platform.',
-                        'Find a user-friendly platform to play card games like Rummy with friends and family.',
-                    ],
-                    painPoints: [
-                        'Difficult-to-navigate apps and games that waste time and are not intuitive.',
-                        'Lack of clear tutorials for new games, especially on platforms with complex interfaces.',
-                    ],
+                    quote: "If I can't figure out a table in the first minute, I close the app. I play to unwind, not to read a manual.",
+                    bio: "Second-year MBA student in Bengaluru who grew up playing rummy at family gatherings and now plays online with her cousins in other cities on weekends.",
+                    facts: [{"label": "Age", "value": "25"}, {"label": "Location", "value": "Bengaluru"}, {"label": "Studies", "value": "MBA, marketing"}, {"label": "Plays", "value": "3–4 evenings a week"}, {"label": "Session", "value": "20–40 minutes"}],
+                    techComfort: 4,
+                    devices: ["iPhone 13", "Windows laptop"],
+                    apps: ["WhatsApp", "Instagram", "Ludo King", "Spotify"],
+                    motivation: "Keeping in touch with family through a game they all share, and the small thrill of beating her cousins.",
+                    goals: ["Start a private table with relatives in a couple of taps.", "Learn the rule variants (Points, Pool, Deals) without leaving the game.", "Track her wins so she has bragging rights in the family group chat."],
+                    painPoints: ["Cluttered lobbies full of banners and pop-ups before she reaches a table.", "Laggy matches that freeze mid-turn on mobile data.", "No clear explanation when a declaration is marked invalid."],
+                    behaviours: ["Plays mostly at night after classes, usually on her phone in bed.", "Invites the same small group of people every time.", "Mutes sounds and plays with the screen brightness low."],
+                    day: [{"time": "09:00", "moment": "Classes and group projects on campus."}, {"time": "17:30", "moment": "Internship work for a D2C brand."}, {"time": "21:30", "moment": "A few rounds with cousins in Chennai and Delhi."}, {"time": "23:15", "moment": "Shares her best hand as a screenshot on WhatsApp."}],
                 },
             ],
         },
@@ -320,24 +325,20 @@ const caseStudies: Record<string, CaseStudy> = {
                 'Based on research, I created a user persona to reflect my target audience. This guided my design decisions and ensured I addressed their needs and expectations.',
             personas: [
                 {
-                    name: 'Arjun Kumar',
-                    role: 'YouTuber',
+                    name: "Arjun Kumar",
+                    role: "Tamil Tech YouTuber",
                     image: streamPersona,
-                    facts: [
-                        { label: 'Age', value: '25' },
-                        { label: 'Education', value: "Bachelor's in Computer Science" },
-                        { label: 'Status', value: 'Single' },
-                    ],
-                    goals: [
-                        'Grow his YouTube channel and reach 1 million subscribers.',
-                        'Create engaging content that connects with his South Indian audience.',
-                        'Collaborate with brands for promotions and sponsorships.',
-                        'Build a strong online community through comments and live streams.',
-                    ],
-                    painPoints: [
-                        'Struggles with the algorithm affecting video reach.',
-                        'Finds it hard to connect with brands for sponsorship deals.',
-                    ],
+                    quote: "My audience is loyal, but the ads that run on my streams have nothing to do with them. That costs me sponsors.",
+                    bio: "Full-time creator from Chennai who left a software job two years ago. He runs a Tamil-language channel reviewing budget phones and goes live every Friday night.",
+                    facts: [{"label": "Age", "value": "27"}, {"label": "Location", "value": "Chennai"}, {"label": "Education", "value": "B.E. Computer Science"}, {"label": "Audience", "value": "340K subscribers"}, {"label": "Streams", "value": "Weekly, ~2 hours"}],
+                    techComfort: 5,
+                    devices: ["Gaming PC with capture card", "Pixel 8 Pro", "Sony ZV-E10 camera"],
+                    apps: ["YouTube Studio", "OBS", "Instagram", "Canva"],
+                    motivation: "Turning the channel into a stable business so he never has to go back to a desk job.",
+                    goals: ["Reach 1 million subscribers within two years.", "Run ads during streams that feel native to his South Indian audience.", "See live which ad slots keep viewers watching and which make them leave.", "Pitch brands with real numbers instead of guesses."],
+                    painPoints: ["Algorithm changes that suddenly halve his reach with no explanation.", "Ad tools with generic targeting that ignores language and region.", "No way to measure audience reaction to an ad while he is still live."],
+                    behaviours: ["Checks analytics first thing every morning before replying to comments.", "Plans videos in a shared sheet with his editor.", "Replies to Tamil comments in Tamil to keep the community personal."],
+                    day: [{"time": "10:00", "moment": "Reviews last night’s analytics and comments."}, {"time": "13:00", "moment": "Unboxes and tests the week’s review phone."}, {"time": "18:00", "moment": "Emails brands about sponsorship slots."}, {"time": "21:00", "moment": "Goes live for two hours with his community."}],
                 },
             ],
         },
@@ -415,44 +416,36 @@ const caseStudies: Record<string, CaseStudy> = {
                 'From my research, I developed two personas to represent the target audience. They kept me focused on real needs and preferences throughout the design process.',
             personas: [
                 {
-                    name: 'Shreya',
-                    role: 'College Student',
+                    name: "Shreya",
+                    role: "First-year Engineering Student",
                     image: weatherPersona1,
-                    quote: 'I need a weather app that gives me quick and accurate updates, especially during the monsoon!',
-                    facts: [
-                        { label: 'Age', value: '22' },
-                        { label: 'Gender', value: 'Female' },
-                    ],
-                    goals: [
-                        'Stay updated on the weather for commuting and weekend plans.',
-                        'Get real-time alerts about monsoons and sudden weather changes.',
-                        'Use a visually appealing, easy-to-navigate app.',
-                    ],
-                    painPoints: [
-                        'Unpredictable rain disrupts her daily travel.',
-                        'Finds many weather apps cluttered and hard to use.',
-                        'Wants localised alerts relevant to her city.',
-                    ],
+                    quote: "In July I need to know if it'll pour in the next hour, not a percentage for the whole day.",
+                    bio: "Nineteen-year-old engineering student who commutes 75 minutes each way from Thane to her college in Andheri by local train and auto.",
+                    facts: [{"label": "Age", "value": "19"}, {"label": "Location", "value": "Thane, Mumbai"}, {"label": "Studies", "value": "B.Tech, first year"}, {"label": "Commute", "value": "Train + auto, 75 min"}, {"label": "Checks weather", "value": "5–6 times a day in monsoon"}],
+                    techComfort: 4,
+                    devices: ["Redmi Note phone", "Smartwatch"],
+                    apps: ["Instagram", "Google Maps", "Spotify", "M-Indicator"],
+                    motivation: "Getting to college dry and on time, and not missing weekend plans with friends because of surprise downpours.",
+                    goals: ["Know hour by hour when heavy rain will hit her route.", "Get a heads-up before waterlogging or train delays.", "Use an app that looks good enough to screenshot for friends."],
+                    painPoints: ["Forecasts that say \"60% rain\" without telling her when or where.", "Apps buried in ads and menus when she just wants the next hour.", "Alerts that arrive after she is already soaked."],
+                    behaviours: ["Opens the weather app before leaving home and again at the station.", "Shares forecasts in her class group before trips.", "Picks apps partly on how they look."],
+                    day: [{"time": "07:15", "moment": "Checks the sky and the app before leaving home."}, {"time": "07:40", "moment": "Catches the local from Thane."}, {"time": "16:30", "moment": "Decides whether to wait out the rain at college."}, {"time": "20:00", "moment": "Plans tomorrow’s outfit and umbrella."}],
                 },
                 {
-                    name: 'Vamshi',
-                    role: 'Delivery Rider',
+                    name: "Vamshi",
+                    role: "Food Delivery Rider",
                     image: weatherPersona2,
-                    quote: 'A weather app should be fast, simple, and reliable — especially for outdoor workers like me.',
-                    facts: [
-                        { label: 'Age', value: '28' },
-                        { label: 'Gender', value: 'Male' },
-                    ],
-                    goals: [
-                        'Get accurate forecasts to plan delivery routes.',
-                        'Receive timely notifications about extreme heat or rainfall.',
-                        'Have a simple, no-frills app that is easy to understand.',
-                    ],
-                    painPoints: [
-                        'Unexpected temperature spikes affect his work.',
-                        'Weather updates are sometimes inaccurate or delayed.',
-                        'Needs alerts in regional languages for better understanding.',
-                    ],
+                    quote: "One big storm can wipe out my evening earnings. I need to see it coming while I'm on the bike.",
+                    bio: "Delivery rider in Hyderabad who works the lunch and dinner peaks on his motorbike. He supports his parents in Warangal and reads Telugu more comfortably than English.",
+                    facts: [{"label": "Age", "value": "31"}, {"label": "Location", "value": "Hyderabad"}, {"label": "Language", "value": "Telugu first, some English"}, {"label": "Shift", "value": "10 hrs, split shifts"}, {"label": "Rides", "value": "~120 km a day"}],
+                    techComfort: 2,
+                    devices: ["Budget Android phone on a handlebar mount", "Bluetooth earphones"],
+                    apps: ["Swiggy partner app", "WhatsApp", "PhonePe", "YouTube"],
+                    motivation: "Earning steadily and staying safe on the road through 44°C summers and sudden cyclonic rain.",
+                    goals: ["See heat and rain warnings at a glance, even with gloves on.", "Get alerts in Telugu with simple icons.", "Plan which hours to ride for the best earnings."],
+                    painPoints: ["Heatwaves that come on faster than any app warned him.", "Small text and busy screens that he can’t read in sunlight.", "English-only alerts full of technical terms."],
+                    behaviours: ["Glances at his phone for a second or two at traffic signals.", "Listens to voice notes instead of reading long messages.", "Keeps data usage low and clears storage often."],
+                    day: [{"time": "11:00", "moment": "Starts the lunch shift near HITEC City."}, {"time": "15:00", "moment": "Rests in shade during the hottest hours."}, {"time": "18:30", "moment": "Dinner shift, watching for evening storms."}, {"time": "23:30", "moment": "Checks tomorrow’s heat before sleeping."}],
                 },
             ],
         },
@@ -527,19 +520,20 @@ const caseStudies: Record<string, CaseStudy> = {
                 'From my research, I built a user persona to represent the target audience. She kept me focused on real needs and expectations throughout the process.',
             personas: [
                 {
-                    name: 'Geetha',
-                    role: 'Student',
+                    name: "Geetha",
+                    role: "Commerce Graduate, Career Switcher",
                     image: aiPersona,
-                    facts: [
-                        { label: 'Age', value: '22' },
-                        { label: 'Education', value: "Bachelor's" },
-                        { label: 'Location', value: 'India' },
-                        { label: 'Status', value: 'Single' },
-                    ],
-                    motivation:
-                        'Wants to land a job that aligns with her passions and skills, reach her personal and professional milestones, and learn new skills that make her more competitive.',
-                    goals: ['Upskill and explore new career opportunities in digital marketing.'],
-                    painPoints: ['Struggles to find personalised learning resources and career advice tailored to her goals.'],
+                    quote: "I know I want digital marketing, I just don't know which of the thousand courses will actually get me hired.",
+                    bio: "Commerce graduate from Kochi working as an accounts assistant at a family firm while she teaches herself digital marketing in the evenings to switch careers.",
+                    facts: [{"label": "Age", "value": "24"}, {"label": "Location", "value": "Kochi"}, {"label": "Education", "value": "B.Com"}, {"label": "Current job", "value": "Accounts assistant"}, {"label": "Learning time", "value": "~6 hrs a week"}],
+                    techComfort: 3,
+                    devices: ["Samsung Galaxy A-series phone", "Shared family laptop"],
+                    apps: ["LinkedIn", "ChatGPT", "Instagram", "Google Docs"],
+                    motivation: "Landing a digital marketing role within a year and proving to her family that the switch was worth it.",
+                    goals: ["Get a learning path built around the role she wants, not a generic list.", "See which skills hiring managers actually ask for.", "Track progress and build small portfolio projects as she learns."],
+                    painPoints: ["Career advice that is either too generic or meant for engineers.", "Not knowing what to learn next once a course ends.", "Losing motivation when she can’t see her progress."],
+                    behaviours: ["Learns mostly on her phone during the commute and lunch breaks.", "Saves job posts on LinkedIn to see which skills keep repeating.", "Asks AI tools to explain terms she doesn’t understand."],
+                    day: [{"time": "09:30", "moment": "Bus ride to work, a short lesson on her phone."}, {"time": "13:00", "moment": "Reads marketing case studies over lunch."}, {"time": "18:30", "moment": "Helps at home and with family errands."}, {"time": "21:30", "moment": "Works on a practice campaign on the family laptop."}],
                 },
             ],
         },
