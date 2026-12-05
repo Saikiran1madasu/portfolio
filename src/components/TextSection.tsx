@@ -3,7 +3,7 @@ import { GooeyText } from "./ui/gooey-text-morphing";
 
 export default function TextSection() {
     return (
-        <div className="h-[300px] flex items-center justify-center bg-black/50 backdrop-blur-sm border-t border-b border-white/5">
+        <div className="h-[300px] flex items-center justify-center bg-black/50 border-t border-b border-white/5">
             <GooeyText
                 texts={[
                     "UX Thinking",

@@ -1,19 +1,19 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { Reveal, Presence, gsap, toEase } from '@/lib/motion';
 import { useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { ArrowRight, AlertCircle, Target, Lightbulb, Maximize2, X, Check, Copy } from 'lucide-react';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import caseStudies, { isTodo, TODO_PREFIX, type CaseStudy as CaseStudyData, type Persona, type Point, type Visual } from '../data/caseStudies';
 import projectsData, { type ProjectData } from '../data/projectsData';
 
-const easeOutExpo = [0.16, 1, 0.3, 1] as const;
+const easeOutExpo = [0.16, 1, 0.3, 1];
 // Placeholders ("TODO: …") are visible while developing and hidden in the deployed site.
 const SHOW_TODOS = import.meta.env.DEV;
 
 const reveal = {
-    initial: { opacity: 0, y: 30 },
-    whileInView: { opacity: 1, y: 0 },
+    from: { opacity: 0, y: 30 },
+    to: { opacity: 1, y: 0 },
     viewport: { once: true, margin: '-80px' },
     transition: { duration: 0.8, ease: easeOutExpo },
 };
@@ -47,8 +47,22 @@ function countTodos(cs: CaseStudyData) {
 
 type Open = { image: string; title: string } | null;
 
+function LightboxImage(props: React.ImgHTMLAttributes<HTMLImageElement>) {
+    const ref = useRef<HTMLImageElement>(null);
+    useLayoutEffect(() => {
+        const t = gsap.fromTo(ref.current, { scale: 0.96, y: 20 }, { scale: 1, y: 0, duration: 0.5, ease: toEase(easeOutExpo) });
+        return () => {
+            t.kill();
+        };
+    }, []);
+    return <img ref={ref} {...props} />;
+}
+
 function Lightbox({ open, onClose }: { open: Open; onClose: () => void }) {
     const lenis = useLenis();
+    // Keep the last picture while the viewer fades out
+    const [shown, setShown] = useState<Open>(open);
+    if (open && open !== shown) setShown(open);
     useEffect(() => {
         if (!open) return;
         lenis?.stop();
@@ -61,37 +75,31 @@ function Lightbox({ open, onClose }: { open: Open; onClose: () => void }) {
     }, [open, onClose, lenis]);
 
     return createPortal(
-        <AnimatePresence>
-            {open && (
-                <motion.div
+        <Presence
+                    show={!!open}
                     data-lenis-prevent
                     role="dialog"
                     aria-modal="true"
-                    aria-label={open.title}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    aria-label={shown?.title}
+                    from={{ opacity: 0 }}
+                    to={{ opacity: 1 }}
+                    duration={0.3}
                     onClick={onClose}
                     className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md overflow-y-auto overscroll-contain"
                 >
                     <div className="sticky top-0 flex items-center justify-between px-4 md:px-8 py-4 bg-gradient-to-b from-black/80 to-transparent">
-                        <p className="text-xs uppercase tracking-[0.3em] text-white/60">{open.title}</p>
+                        <p className="text-xs uppercase tracking-[0.3em] text-white/60">{shown?.title}</p>
                         <button onClick={onClose} aria-label="Close" className="rounded-full bg-white/10 hover:bg-white/20 p-2 text-white cursor-pointer">
                             <X className="size-5" />
                         </button>
                     </div>
-                    <motion.img
-                        initial={{ scale: 0.96, y: 20 }}
-                        animate={{ scale: 1, y: 0 }}
-                        transition={{ duration: 0.5, ease: easeOutExpo }}
-                        src={open.image}
-                        alt={open.title}
+                    <LightboxImage
+                        src={shown?.image}
+                        alt={shown?.title}
                         onClick={(e) => e.stopPropagation()}
                         className="mx-auto mb-10 w-auto max-w-[min(95vw,1600px)] h-auto rounded-xl"
                     />
-                </motion.div>
-            )}
-        </AnimatePresence>,
+        </Presence>,
         document.body
     );
 }
@@ -130,7 +138,7 @@ function Section({ id, index, label, title, color, children }: { id: string; ind
                 className="pointer-events-none absolute left-1/2 top-24 -translate-x-1/2 w-[900px] max-w-full h-[500px] rounded-full opacity-[0.07] blur-3xl"
                 style={{ background: `radial-gradient(circle, ${color}, transparent 70%)` }}
             />
-            <motion.div {...reveal} className="relative max-w-6xl mx-auto px-4 md:px-8 py-20 md:py-28">
+            <Reveal {...reveal} className="relative max-w-6xl mx-auto px-4 md:px-8 py-20 md:py-28">
                 <div className="relative mb-12 md:mb-16">
                     {/* oversized outline number */}
                     <span
@@ -147,7 +155,7 @@ function Section({ id, index, label, title, color, children }: { id: string; ind
                     <h2 className="relative text-4xl md:text-6xl font-bold text-white tracking-tight leading-[1.05]">{title}</h2>
                 </div>
                 {children}
-            </motion.div>
+            </Reveal>
         </section>
     );
 }
@@ -175,11 +183,11 @@ function IconCards({ items, color, icon }: { items: Point[]; color: string; icon
     return (
         <div className="grid gap-4">
             {items.map((p, i) => (
-                <motion.div
+                <Reveal
                     key={i}
                     {...reveal}
                     transition={{ ...reveal.transition, delay: i * 0.06 }}
-                    whileHover={{ y: -4 }}
+                    hoverY={-4}
                     className="group relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-6 overflow-hidden"
                 >
                     <div className="absolute inset-x-0 top-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500" style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }} />
@@ -190,7 +198,7 @@ function IconCards({ items, color, icon }: { items: Point[]; color: string; icon
                             <p className="text-white/55 text-sm leading-relaxed">{p.detail}</p>
                         </div>
                     </div>
-                </motion.div>
+                </Reveal>
             ))}
         </div>
     );
@@ -201,21 +209,21 @@ function StickyNotes({ items, color }: { items: string[]; color: string }) {
     return (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {items.map((p, i) => (
-                <motion.div
+                <Reveal
                     key={i}
-                    initial={{ opacity: 0, y: 30, rotate: 0 }}
-                    whileInView={{ opacity: 1, y: 0, rotate: tilts[i % tilts.length] }}
-                    whileHover={{ rotate: 0, scale: 1.04 }}
+                    from={{ opacity: 0, y: 30, rotate: 0 }}
+                    to={{ opacity: 1, y: 0, rotate: tilts[i % tilts.length] }}
+                    hover={{ rotate: 0, scale: 1.04 }}
                     viewport={{ once: true, margin: '-60px' }}
                     transition={{ duration: 0.6, delay: i * 0.08, ease: easeOutExpo }}
                     className="relative aspect-square rounded-lg p-4 md:p-5 flex flex-col justify-between shadow-[0_20px_40px_-15px_rgba(0,0,0,0.7)]"
                     style={{ background: `linear-gradient(160deg, ${color}38, ${color}14)`, border: `1px solid ${color}40` }}
                 >
                     {/* folded corner */}
-                    <span className="absolute top-0 right-0 size-6 rounded-bl-lg" style={{ background: `linear-gradient(225deg, #0a0a0a 50%, ${color}55 50%)` }} />
+                    <span className="absolute top-0 right-0 size-6 rounded-bl-lg" style={{ background: `linear-gradient(225deg, #050506 50%, ${color}55 50%)` }} />
                     <span className="font-mono text-xs" style={{ color }}>{String(i + 1).padStart(2, '0')}</span>
                     <p className="text-white font-semibold text-sm md:text-lg leading-tight">{p}</p>
-                </motion.div>
+                </Reveal>
             ))}
         </div>
     );
@@ -226,7 +234,7 @@ function IdeaCards({ items, color }: { items: Point[]; color: string }) {
     return (
         <div className="grid md:grid-cols-2 gap-5">
             {items.map((item, i) => (
-                <motion.div
+                <Reveal
                     key={i}
                     {...reveal}
                     transition={{ ...reveal.transition, delay: i * 0.08 }}
@@ -241,15 +249,15 @@ function IdeaCards({ items, color }: { items: Point[]; color: string }) {
                         {item.title && <h3 className="text-white font-bold text-xl md:text-2xl mb-3 leading-tight">{item.title}</h3>}
                         <p className="text-white/55 leading-relaxed">{item.detail}</p>
                     </div>
-                </motion.div>
+                </Reveal>
             ))}
         </div>
     );
 }
 
-function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
+function PersonaCard({ persona, color, color2 }: { persona: Persona; color: string; color2: string }) {
     return (
-        <motion.article {...reveal} className="relative rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent overflow-hidden grid md:grid-cols-[minmax(0,300px)_1fr]">
+        <Reveal as="article" {...reveal} className="relative rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent overflow-hidden grid md:grid-cols-[minmax(0,300px)_1fr]">
             {persona.image && (
                 <div className="relative bg-white/[0.04]">
                     <img src={persona.image} alt={`Illustration of persona ${persona.name}`} loading="lazy" className="w-full h-72 md:h-full object-cover object-top" />
@@ -261,6 +269,7 @@ function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
                     {persona.role}
                 </span>
                 <h3 className="text-3xl md:text-4xl font-bold text-white mt-3">{persona.name}</h3>
+                {persona.bio && <p className="mt-3 text-white/60 text-sm md:text-base leading-relaxed max-w-2xl">{persona.bio}</p>}
                 {persona.facts.length > 0 && (
                     <dl className="mt-4 flex flex-wrap gap-2">
                         {persona.facts.map((f) => (
@@ -283,6 +292,32 @@ function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
                         <p className="text-white/60 text-sm leading-relaxed">{persona.motivation}</p>
                     </>
                 )}
+                {(persona.techComfort || persona.devices?.length || persona.apps?.length) && (
+                    <div className="mt-6 grid sm:grid-cols-3 gap-4">
+                        {persona.techComfort && (
+                            <div>
+                                <p className="mb-2 text-xs uppercase tracking-[0.25em] text-white/40">Tech comfort</p>
+                                <div className="flex gap-1.5" aria-label={`${persona.techComfort} out of 5`}>
+                                    {[1, 2, 3, 4, 5].map((n) => (
+                                        <span key={n} className="h-1.5 w-7 rounded-full" style={{ background: n <= (persona.techComfort || 0) ? color : 'rgba(255,255,255,0.1)' }} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        {[['Devices', persona.devices], ['Apps they use', persona.apps]].map(([label, list]) =>
+                            list && (list as string[]).length ? (
+                                <div key={label as string}>
+                                    <p className="mb-2 text-xs uppercase tracking-[0.25em] text-white/40">{label as string}</p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {(list as string[]).map((d) => (
+                                            <span key={d} className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-xs text-white/70">{d}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : null
+                        )}
+                    </div>
+                )}
                 <div className="mt-8 grid sm:grid-cols-2 gap-4">
                     <div className="rounded-2xl bg-white/[0.03] p-5">
                         <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em]" style={{ color }}><Target className="size-3.5" /> Goals</p>
@@ -291,21 +326,44 @@ function PersonaCard({ persona, color }: { persona: Persona; color: string }) {
                         </ul>
                     </div>
                     <div className="rounded-2xl bg-white/[0.03] p-5">
-                        <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-rose-300/80"><AlertCircle className="size-3.5" /> Frustrations</p>
+                        <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.25em]" style={{ color: color2 }}><AlertCircle className="size-3.5" /> Frustrations</p>
                         <ul className="space-y-2.5 text-white/65 text-sm leading-relaxed">
-                            {persona.painPoints.map((p, i) => <li key={i} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-rose-300/50" />{p}</li>)}
+                            {persona.painPoints.map((p, i) => <li key={i} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full" style={{ background: color2 }} />{p}</li>)}
                         </ul>
                     </div>
                 </div>
+                {persona.behaviours && persona.behaviours.length > 0 && (
+                    <div className="mt-4 rounded-2xl bg-white/[0.03] p-5">
+                        <p className="mb-3 text-xs uppercase tracking-[0.25em] text-white/40">Behaviours</p>
+                        <ul className="grid sm:grid-cols-3 gap-3 text-white/65 text-sm leading-relaxed">
+                            {persona.behaviours.map((b, i) => <li key={i} className="border-l pl-3" style={{ borderColor: `${color}55` }}>{b}</li>)}
+                        </ul>
+                    </div>
+                )}
+                {persona.day && persona.day.length > 0 && (
+                    <div className="mt-6">
+                        <p className="mb-4 text-xs uppercase tracking-[0.25em] text-white/40">A day in their life</p>
+                        <ol className="relative grid sm:grid-cols-4 gap-4 sm:gap-3">
+                            <span className="hidden sm:block absolute left-0 right-0 top-[5px] h-px bg-white/10" aria-hidden="true" />
+                            {persona.day.map((d) => (
+                                <li key={d.time} className="relative pl-5 sm:pl-0 sm:pt-6">
+                                    <span className="absolute left-0 top-1 sm:top-0 size-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}88` }} />
+                                    <span className="block font-mono text-xs" style={{ color }}>{d.time}</span>
+                                    <span className="block mt-1 text-white/65 text-sm leading-snug">{d.moment}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                )}
             </div>
-        </motion.article>
+        </Reveal>
     );
 }
 
 function Figure({ visual, alt, color, onOpen }: { visual: Visual; alt: string; color: string; onOpen: (o: Open) => void }) {
     const width = visual.size === 'narrow' ? 'max-w-md' : visual.size === 'wide' ? 'max-w-none' : 'max-w-3xl';
     return (
-        <motion.figure {...reveal} className="mt-16 first:mt-0">
+        <Reveal as="figure" {...reveal} className="mt-16 first:mt-0">
             <figcaption className="mb-5 flex items-center justify-between gap-4">
                 <span className="flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50">
                     <span className="size-1.5 rounded-full" style={{ backgroundColor: color }} />
@@ -329,7 +387,7 @@ function Figure({ visual, alt, color, onOpen }: { visual: Visual; alt: string; c
                     <Maximize2 className="size-4" />
                 </span>
             </button>
-        </motion.figure>
+        </Reveal>
     );
 }
 
@@ -349,7 +407,7 @@ function Swatch({ hex }: { hex: string }) {
         >
             <div className="h-32 w-24 md:h-40 md:w-28 rounded-2xl border border-white/10 transition-transform duration-500 group-hover:-translate-y-1.5" style={{ background: hex }} />
             <p className="mt-3 flex items-center gap-1.5 font-mono text-xs text-white/60">
-                {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 opacity-0 group-hover:opacity-60 transition-opacity" />}
+                {copied ? <Check className="size-3 text-neon" /> : <Copy className="size-3 opacity-0 group-hover:opacity-60 transition-opacity" />}
                 {copied ? 'Copied' : hex}
             </p>
         </button>
@@ -393,33 +451,55 @@ function PhaseNav({ color }: { color: string }) {
     }, []);
 
     const idx = PHASES.findIndex((p) => p.id === active);
+    const barRef = useRef<HTMLDivElement>(null);
+    const pillRef = useRef<HTMLSpanElement>(null);
+    const pillShown = useRef(false);
+    useLayoutEffect(() => {
+        const bar = barRef.current;
+        const pill = pillRef.current;
+        if (!bar || !pill) {
+            pillShown.current = false;
+            return;
+        }
+        const btn = bar.querySelector<HTMLElement>(`[data-phase-btn="${idx}"]`);
+        if (!btn) {
+            pill.style.visibility = 'hidden';
+            pillShown.current = false;
+            return;
+        }
+        const vars = { x: btn.offsetLeft, width: btn.offsetWidth };
+        if (!pillShown.current) {
+            gsap.set(pill, { ...vars, visibility: 'visible' });
+            pillShown.current = true;
+        } else gsap.to(pill, { ...vars, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+    }, [idx, active]);
 
     return (
-        <AnimatePresence>
-            {active && (
-                <motion.nav
-                    aria-label="Case study sections"
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.4, ease: easeOutExpo }}
-                    className="fixed top-5 md:top-10 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)]"
-                >
-                    <div className="relative flex items-center gap-1 rounded-full border border-white/10 bg-black/60 backdrop-blur-xl p-1 max-sm:ml-16">
-                        {PHASES.map((p, i) => (
-                            <button
-                                key={p.id}
-                                onClick={() => (lenis ? lenis.scrollTo(`#${p.id}`, { offset: -40 }) : document.getElementById(p.id)?.scrollIntoView({ behavior: 'smooth' }))}
-                                className={`relative rounded-full px-2.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer ${i === idx ? 'text-black' : i < idx ? 'text-white/70' : 'text-white/40 hover:text-white/70'}`}
-                            >
-                                {i === idx && <motion.span layoutId="phase-pill" className="absolute inset-0 rounded-full" style={{ backgroundColor: color }} transition={{ type: 'spring', stiffness: 400, damping: 35 }} />}
-                                <span className="relative">{p.label}</span>
-                            </button>
-                        ))}
-                    </div>
-                </motion.nav>
-            )}
-        </AnimatePresence>
+        <Presence
+            show={!!active}
+            from={{ opacity: 0, y: -20 }}
+            to={{ opacity: 1, y: 0 }}
+            duration={0.4}
+            ease={easeOutExpo}
+            className="fixed top-5 md:top-10 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)]"
+        >
+            <nav aria-label="Case study sections">
+                <div ref={barRef} className="relative flex items-center gap-1 rounded-full border border-white/10 bg-black/60 backdrop-blur-xl p-1 max-sm:ml-16">
+                    {/* One pill that slides to the active phase (a quick, well-damped spring feel) */}
+                    <span ref={pillRef} className="absolute left-0 top-1 bottom-1 rounded-full" style={{ backgroundColor: color, visibility: 'hidden' }} />
+                    {PHASES.map((p, i) => (
+                        <button
+                            key={p.id}
+                            data-phase-btn={i}
+                            onClick={() => (lenis ? lenis.scrollTo(`#${p.id}`, { offset: -40 }) : document.getElementById(p.id)?.scrollIntoView({ behavior: 'smooth' }))}
+                            className={`relative rounded-full px-2.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer ${i === idx ? 'text-black' : i < idx ? 'text-white/70' : 'text-white/40 hover:text-white/70'}`}
+                        >
+                            <span className="relative">{p.label}</span>
+                        </button>
+                    ))}
+                </div>
+            </nav>
+        </Presence>
     );
 }
 
@@ -433,6 +513,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
     if (!cs) return null;
 
     const c = project.color;
+    const c2 = project.color2;
     const meta = [
         { label: 'Type', value: cs.type },
         { label: 'Platform', value: cs.platform },
@@ -472,7 +553,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
             )}
 
             {meta.length > 0 && (
-                <motion.div {...reveal} className="max-w-6xl mx-auto px-4 md:px-8">
+                <Reveal {...reveal} className="max-w-6xl mx-auto px-4 md:px-8">
                     <dl className="grid grid-cols-1 sm:grid-cols-3 gap-px rounded-2xl overflow-hidden border border-white/[0.08] bg-white/[0.08]">
                         {meta.map((m) => (
                             <div key={m.label} className="bg-[#0c0c0c] p-5 md:p-6">
@@ -481,7 +562,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                             </div>
                         ))}
                     </dl>
-                </motion.div>
+                </Reveal>
             )}
 
             {has('overview') && (
@@ -529,7 +610,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                         <Label>{cs.define.personas.length > 1 ? 'Personas' : 'Persona'}</Label>
                         <div className="mb-8"><Body value={cs.define.personaIntro} /></div>
                         <div className="space-y-8">
-                            {cs.define.personas.map((p) => <PersonaCard key={p.name} persona={p} color={c} />)}
+                            {cs.define.personas.map((p) => <PersonaCard key={p.name} persona={p} color={c} color2={c2} />)}
                         </div>
                     </>
                 )}
@@ -552,7 +633,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                 ))}
 
                 {(cs.design.colors.length > 0 || cs.design.fonts.length > 0) && (
-                    <motion.div {...reveal} className="mt-20 rounded-3xl border border-white/[0.08] bg-white/[0.02] p-6 md:p-10">
+                    <Reveal {...reveal} className="mt-20 rounded-3xl border border-white/[0.08] bg-white/[0.02] p-6 md:p-10">
                         <p className="mb-8 text-xs uppercase tracking-[0.3em] text-white/50">Colours & typography</p>
                         <div className="grid lg:grid-cols-[1fr_auto] gap-10 items-end">
                             <div className="flex flex-wrap gap-4">
@@ -563,7 +644,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                                 <p className="mt-1 text-xs uppercase tracking-[0.25em] text-white/40">Typeface</p>
                             </div>
                         </div>
-                    </motion.div>
+                    </Reveal>
                 )}
             </Section>
 
@@ -577,14 +658,14 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                                 <span>What the design does</span>
                             </div>
                             {cs.outcome.solutions.map((s, i) => (
-                                <motion.div
+                                <Reveal
                                     key={i}
                                     {...reveal}
                                     transition={{ ...reveal.transition, delay: i * 0.06 }}
                                     className="grid md:grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)] gap-2 md:gap-6 items-start px-6 md:px-8 py-6"
                                 >
-                                    <p className="flex items-start gap-3 text-rose-200/80 font-medium">
-                                        <AlertCircle className="size-4 shrink-0 mt-1 text-rose-300/70" />
+                                    <p className="flex items-start gap-3 font-medium" style={{ color: c2 }}>
+                                        <AlertCircle className="size-4 shrink-0 mt-1" />
                                         {s.problem}
                                     </p>
                                     <ArrowRight className="hidden md:block size-5 mt-0.5" style={{ color: c }} />
@@ -592,7 +673,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                                         <Check className="hidden md:block size-4 shrink-0 mt-1" style={{ color: c }} />
                                         {s.solution}
                                     </p>
-                                </motion.div>
+                                </Reveal>
                             ))}
                         </div>
                     )}
@@ -628,7 +709,7 @@ export default function CaseStudy({ project }: { project: ProjectData }) {
                 <section className="relative max-w-6xl mx-auto px-4 md:px-8 py-16 md:py-24">
                     <button onClick={() => navigate(`/project/${next.slug}`)} className="group relative w-full text-left cursor-pointer rounded-3xl border border-white/[0.08] overflow-hidden">
                         <img src={next.detailImage} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-35 group-hover:scale-105 transition-all duration-700" />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#050506] via-[#050506]/80 to-transparent" />
                         <div className="relative flex items-center justify-between gap-6 p-8 md:p-14">
                             <div>
                                 <p className="text-xs uppercase tracking-[0.3em] text-white/50 mb-4">Next project</p>

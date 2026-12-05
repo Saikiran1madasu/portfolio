@@ -1,5 +1,5 @@
 import { useRef, useCallback } from 'react';
-import { useInView } from 'framer-motion';
+import { useInView } from '@/lib/motion';
 import { useNavigate } from 'react-router-dom';
 import CircularGallery from './ui/CircularGallery';
 import DecryptedText from './ui/DecryptedText';
@@ -9,6 +9,15 @@ import imgStream from '../assets/personalproject/stream.webp';
 import imgWeather from '../assets/personalproject/weather.webp';
 import imgStyle from '../assets/personalproject/stylye.webp';
 import imgEdguru from '../assets/personalproject/edguru.webp';
+
+// Kept outside the component: a new array on every render would rebuild the WebGL gallery each time
+const GALLERY_ITEMS = [
+    { image: imgRummy, text: 'Rummy', link: '/project/rummy' },
+    { image: imgStream, text: 'Stream ARA', link: '/project/stream' },
+    { image: imgWeather, text: 'Weather', link: '/project/weather' },
+    { image: imgStyle, text: 'Stylye AI', link: '/project/ai' },
+    { image: imgEdguru, text: 'Edguru', link: '/project/edguru' },
+];
 
 export default function PersonalProjectsSection() {
     const sectionRef = useRef(null);
@@ -22,7 +31,7 @@ export default function PersonalProjectsSection() {
     }, [navigate]);
 
     return (
-        <section id="case-studies" ref={sectionRef} className="bg-[#0a0a0a] min-h-[600px] md:min-h-[800px] py-10 relative overflow-hidden flex flex-col items-center justify-center">
+        <section id="case-studies" ref={sectionRef} className="bg-[#050506] min-h-[600px] md:min-h-[800px] py-10 relative overflow-hidden flex flex-col items-center justify-center">
 
             {/* Header */}
             <div className="mb-10 text-center relative z-10 px-4">
@@ -39,7 +48,7 @@ export default function PersonalProjectsSection() {
                             text="Studies"
                             speed={40}
                             maxIterations={15}
-                            className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-500"
+                            className="text-transparent bg-clip-text bg-gradient-to-r from-neon to-neon-blue"
                             parentClassName="inline-block"
                             animateOn="view"
                         />
@@ -59,13 +68,7 @@ export default function PersonalProjectsSection() {
                         textColor="#ffffff"
                         borderRadius={0.05}
                         onItemClick={handleItemClick}
-                        items={[
-                            { image: imgRummy, text: 'Rummy', link: '/project/rummy' },
-                            { image: imgStream, text: 'Stream ARA', link: '/project/stream' },
-                            { image: imgWeather, text: 'Weather', link: '/project/weather' },
-                            { image: imgStyle, text: 'Stylye AI', link: '/project/ai' },
-                            { image: imgEdguru, text: 'Edguru', link: '/project/edguru' }
-                        ]}
+                        items={GALLERY_ITEMS}
                     />
                 )}
             </div>

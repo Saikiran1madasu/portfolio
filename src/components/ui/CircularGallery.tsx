@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import './CircularGallery.css';
 
@@ -203,8 +203,25 @@ class Media {
         img.crossOrigin = 'anonymous';
         img.src = this.image;
         img.onload = () => {
-            texture.image = img;
-            this.program.uniforms.uImageSizes.value = [img.naturalWidth, img.naturalHeight];
+            // Wait until the picture is fully decoded, then flag the texture for upload. Without the
+            // explicit flag a fast scroll could leave the cards drawn black: the upload was skipped.
+            const apply = (source: HTMLImageElement | ImageBitmap) => {
+                texture.image = source;
+                texture.needsUpdate = true;
+                this.program.uniforms.uImageSizes.value = [img.naturalWidth, img.naturalHeight];
+            };
+            // Hand WebGL a ready, decoded bitmap (decoded off the main thread). Uploading a plain <img>
+            // made the browser decode it again inside the draw loop, which stuttered the scroll.
+            // A bitmap ignores WebGL's flip setting, so it is flipped here instead.
+            if (typeof createImageBitmap === 'function') {
+                createImageBitmap(img, { imageOrientation: 'flipY' })
+                    .then((bmp) => {
+                        texture.flipY = false;
+                        apply(bmp);
+                    })
+                    .catch(() => apply(img));
+            } else if (img.decode) img.decode().then(() => apply(img), () => apply(img));
+            else apply(img);
         };
     }
     createMesh() {
@@ -308,7 +325,8 @@ class App {
             font = 'bold 30px Figtree',
             scrollSpeed = 2,
             scrollEase = 0.05,
-            onItemClick
+            onItemClick,
+            onContextRestored
         } = {}
     ) {
         document.documentElement.classList.remove('no-js');
@@ -327,11 +345,32 @@ class App {
         // off-screen, so it looks exactly the same when you come back to it.
         this.visible = true;
         if (typeof IntersectionObserver !== 'undefined') {
-            this.visibilityObserver = new IntersectionObserver(([entry]) => {
+            this.visibilityObserver = new IntersectionObserver((entries) => {
+                // A fast scroll can deliver "came on screen" and "went off" in one batch:
+                // the last entry is the current state (reading the first left it stuck off).
+                const entry = entries[entries.length - 1];
+                const wasVisible = this.visible;
                 this.visible = entry.isIntersecting;
+                // Coming back on screen: re-send any pictures that finished loading while it was off screen
+                if (this.visible && !wasVisible && this.medias) {
+                    this.medias.forEach((m) => {
+                        const t = m.program.uniforms.tMap.value;
+                        if (t.image) t.needsUpdate = true;
+                    });
+                }
             });
             this.visibilityObserver.observe(this.container);
         }
+        // If the browser drops the WebGL context (low memory, phone tab in the background),
+        // ask for it back and rebuild the gallery when it returns, instead of staying blank.
+        const canvas = this.renderer.gl.canvas;
+        this.onContextLost = (e) => {
+            e.preventDefault();
+            window.cancelAnimationFrame(this.raf);
+        };
+        this.onContextRestored = () => onContextRestored && onContextRestored();
+        canvas.addEventListener('webglcontextlost', this.onContextLost);
+        canvas.addEventListener('webglcontextrestored', this.onContextRestored);
         this.update();
         this.addEventListeners();
     }
@@ -516,6 +555,12 @@ class App {
         this.boundOnTouchMove = this.onTouchMove.bind(this);
         this.boundOnTouchUp = this.onTouchUp.bind(this);
         window.addEventListener('resize', this.boundOnResize);
+        // The gallery's box can change size without the window resizing (fonts, lazy sections above it):
+        // follow the box itself, so the drawing never stays at a stale or zero size
+        if (typeof ResizeObserver !== 'undefined') {
+            this.resizeObserver = new ResizeObserver(() => this.onResize());
+            this.resizeObserver.observe(this.container);
+        }
         window.addEventListener('mousewheel', this.boundOnWheel);
         window.addEventListener('wheel', this.boundOnWheel);
         window.addEventListener('mousedown', this.boundOnTouchDown);
@@ -528,6 +573,7 @@ class App {
     destroy() {
         window.cancelAnimationFrame(this.raf);
         if (this.visibilityObserver) this.visibilityObserver.disconnect();
+        if (this.resizeObserver) this.resizeObserver.disconnect();
         window.removeEventListener('resize', this.boundOnResize);
         window.removeEventListener('mousewheel', this.boundOnWheel);
         window.removeEventListener('wheel', this.boundOnWheel);
@@ -537,8 +583,14 @@ class App {
         window.removeEventListener('touchstart', this.boundOnTouchDown);
         window.removeEventListener('touchmove', this.boundOnTouchMove);
         window.removeEventListener('touchend', this.boundOnTouchUp);
-        if (this.renderer && this.renderer.gl && this.renderer.gl.canvas.parentNode) {
-            this.renderer.gl.canvas.parentNode.removeChild(this.renderer.gl.canvas);
+        if (this.renderer && this.renderer.gl) {
+            const gl = this.renderer.gl;
+            if (this.onContextLost) gl.canvas.removeEventListener('webglcontextlost', this.onContextLost);
+            if (this.onContextRestored) gl.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
+            // Free the WebGL context right away. Browsers allow only a few at once and silently
+            // drop the oldest, which is what left the gallery blank after a few visits.
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            if (gl.canvas.parentNode) gl.canvas.parentNode.removeChild(gl.canvas);
         }
     }
 }
@@ -554,11 +606,16 @@ export default function CircularGallery({
     onItemClick
 }) {
     const containerRef = useRef(null);
+    // Bumped when a lost WebGL context comes back, which rebuilds the gallery from scratch
+    const [generation, setGeneration] = useState(0);
     useEffect(() => {
-        const app = new App(containerRef.current, { items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick });
+        const app = new App(containerRef.current, {
+            items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick,
+            onContextRestored: () => setGeneration((g) => g + 1),
+        });
         return () => {
             app.destroy();
         };
-    }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick]);
+    }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick, generation]);
     return <div className="circular-gallery" ref={containerRef} style={{ cursor: onItemClick ? 'pointer' : 'grab' }} />;
 }

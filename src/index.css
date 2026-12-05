@@ -3,6 +3,10 @@
 @theme {
     --font-sans: 'Outfit', sans-serif;
     --font-cursive: 'Dancing Script', cursive;
+    /* Design system: black canvas, white type, lime + blue neon accents */
+    --color-ink: #050506;
+    --color-neon: #c8ff3d;
+    --color-neon-blue: #7cc4ff;
 }
 
 :root {
@@ -11,7 +15,7 @@
     font-weight: 400;
     color-scheme: dark;
     color: rgba(255, 255, 255, 0.87);
-    background-color: #000000;
+    background-color: #050506;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -88,7 +92,7 @@ body {
 .preloader-emoji-dynamic {
     /* No default top/left here, JS handles it. */
     font-size: 60px;
-    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+    filter: drop-shadow(0 0 10px rgba(200, 255, 61, 0.45));
     pointer-events: none;
     /* Prevent interference */
     z-index: 60;
@@ -168,4 +172,333 @@ body {
 
 .animate-slow-pan {
     animation: slow-pan 20s ease-in-out infinite;
+}
+
+/* ---------- Home hero (wireframe constellation) ---------- */
+.hero-wide {
+    font-family: 'Archivo', var(--font-sans);
+    font-stretch: 125%;
+}
+
+.hero-headline {
+    font-family: 'Archivo', var(--font-sans);
+    font-stretch: 118%;
+    font-size: clamp(1.4rem, 6.1vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+    .hero-headline {
+        font-size: clamp(2.6rem, 4.55vw, 5.2rem);
+        line-height: 1.05;
+    }
+}
+
+.hero-headline .hl {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 45%, #b9b9b9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.12));
+}
+
+/* Frames and rings hold still on their own: only the orbit script moves the frames */
+
+
+/* ---------- Glitch preloader ---------- */
+.glitch-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #000;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.glitch-screen {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transform-origin: center;
+}
+
+.glitch-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 3px);
+    animation: glitch-flicker 3s steps(1) infinite;
+}
+
+.glitch-corners {
+    position: absolute;
+    inset: 16px;
+    pointer-events: none;
+}
+
+.glitch-corners i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(255, 255, 255, 0.55);
+    border-style: solid;
+}
+
+.glitch-corners i:nth-child(1) { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; }
+.glitch-corners i:nth-child(2) { right: 0; top: 0; border-width: 1.5px 1.5px 0 0; }
+.glitch-corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1.5px 1.5px; }
+.glitch-corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
+
+@media (min-width: 768px) {
+    .glitch-corners { inset: 40px; }
+    .glitch-corners i { width: 32px; height: 32px; }
+}
+
+.glitch-center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 16px;
+}
+
+.glitch-name {
+    position: relative;
+    margin: 0;
+    font-family: 'Archivo', var(--font-sans);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 9vw, 6rem);
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+    color: #fff;
+    line-height: 1;
+}
+
+.glitch-layer {
+    position: absolute;
+    inset: 0;
+    padding-left: 0.08em;
+    mix-blend-mode: screen;
+    opacity: 0.9;
+    pointer-events: none;
+    will-change: transform, clip-path;
+}
+
+.glitch-layer--lime { color: #c8ff3d; }
+.glitch-layer--blue { color: #7cc4ff; }
+
+@keyframes glitch-flicker {
+    0%, 100% { opacity: 1; }
+    47% { opacity: 0.6; }
+    48% { opacity: 1; }
+    83% { opacity: 0.75; }
+    84% { opacity: 1; }
+}
+
+.glitch-role {
+    margin: 18px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    font-family: 'Archivo', var(--font-sans);
+    font-stretch: 125%;
+    font-size: clamp(0.8rem, 2.4vw, 1.15rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0;
+}
+
+.glitch-bracket { color: rgba(255, 255, 255, 0.55); }
+.glitch-lime { color: #c8ff3d; position: relative; }
+.glitch-sky { color: #c7e3ff; }
+
+.glitch-bar {
+    margin-top: 28px;
+    width: min(260px, 60vw);
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.glitch-bar span {
+    display: block;
+    height: 100%;
+    background: #c8ff3d;
+    box-shadow: 0 0 10px #c8ff3d;
+    transform-origin: left;
+}
+
+.glitch-count {
+    margin: 12px 0 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: #c8ff3d;
+}
+
+/* ---------- Pen-tool preloader ---------- */
+.pen-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 16px;
+}
+
+.pen-name {
+    position: relative;
+    display: inline-block;
+}
+
+.pen-svg {
+    display: block;
+    width: clamp(14.6rem, 60vw, 44rem);
+    height: auto;
+    overflow: visible;
+}
+
+@media (max-width: 640px) {
+    .pen-svg { width: 84vw; }
+}
+
+.pen-select {
+    position: absolute;
+    inset: -12px -16px;
+    border: 1px solid #7cc4ff;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pen-select b {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: #fff;
+    border: 1px solid #7cc4ff;
+}
+
+.pen-select b:nth-child(1) { left: -4px; top: -4px; }
+.pen-select b:nth-child(2) { right: -4px; top: -4px; }
+.pen-select b:nth-child(3) { left: -4px; bottom: -4px; }
+.pen-select b:nth-child(4) { right: -4px; bottom: -4px; }
+
+.pen-role {
+    margin-top: 34px;
+}
+
+.glitch-dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: #c8ff3d;
+    box-shadow: 0 0 12px #c8ff3d, 0 0 26px rgba(200, 255, 61, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glitch-scan {
+        animation: none;
+    }
+}
+
+.hero-arc {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-arc {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* ---------- Metal finish for the stat cards (keeps each card's colour) ---------- */
+/* Polished metal: hard studio-light reflection bands across the face, a chrome bevel rim,
+   fine brushed grain and engraved text. Each finish sets five tones from highlight to shadow. */
+.metal--rose { --m1: #f9dccf; --m2: #d8a08f; --m3: #ad7466; --m4: #6e4440; --m5: #352221; }
+.metal--silver { --m1: #ffffff; --m2: #e6e8ec; --m3: #b9bdc4; --m4: #868a92; --m5: #5c6067; }
+.metal--silver { --scrim: rgba(255, 255, 255, 0.22); }
+.metal--rose { --scrim: rgba(40, 18, 14, 0.42); }
+.metal--gunmetal { --m1: #9ea3ab; --m2: #6c7179; --m3: #44484f; --m4: #24262a; --m5: #0c0d0f; }
+
+.metal-card {
+    /* Chrome bevel rim: several sharp reflections running round the edge */
+    background-image: conic-gradient(from 210deg at 50% 50%, var(--m2), var(--m4) 14%, var(--m3) 28%, var(--m4) 44%, var(--m2) 56%, var(--m4) 70%, var(--m3) 84%, var(--m2)) !important;
+    box-shadow:
+        0 30px 60px -20px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.metal-face {
+    /* Reflection bands: bright streak, falling into shadow, a second hard highlight, deep reflection, soft bounce */
+    background:
+        /* a soft shade over the lower half, where the text sits, so the words always read */
+        linear-gradient(180deg, transparent 22%, var(--scrim, rgba(0, 0, 0, 0.3)) 62%, var(--scrim, rgba(0, 0, 0, 0.3))),
+        /* a flat wash of the mid tone takes the edge off the contrast */
+        linear-gradient(color-mix(in srgb, var(--m3) 62%, transparent), color-mix(in srgb, var(--m3) 62%, transparent)),
+        radial-gradient(90% 55% at 18% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
+        linear-gradient(162deg,
+            var(--m2) 0%, var(--m1) 10%, var(--m2) 17%, var(--m3) 28%, var(--m4) 40%,
+            var(--m3) 47%, var(--m2) 52%, var(--m3) 58%, var(--m4) 70%, color-mix(in srgb, var(--m4) 55%, var(--m5)) 80%,
+            var(--m4) 88%, var(--m3) 95%, var(--m2) 100%) !important;
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+        inset 2px 0 0 rgba(255, 255, 255, 0.18),
+        inset -2px 0 0 rgba(0, 0, 0, 0.3),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.metal--gunmetal .metal-face { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.5); }
+
+/* Engraved text: a light lip below the cut and a shadow above */
+.metal--rose .metal-face h4, .metal--rose .metal-face p, .metal--rose .metal-face span,
+.metal--gunmetal .metal-face h4, .metal--gunmetal .metal-face p, .metal--gunmetal .metal-face span {
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+/* Body copy on the dark metals: a soft dark halo keeps it readable over any reflection */
+.metal--rose .metal-face p, .metal--gunmetal .metal-face p {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.25);
+}
+.metal--silver .metal-face h4, .metal--silver .metal-face p, .metal--silver .metal-face span {
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.metal-brush {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.1;
+    mix-blend-mode: overlay;
+    background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 1px, rgba(0, 0, 0, 0.4) 1px 2px, rgba(255, 255, 255, 0) 2px 3px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0 3px, rgba(0, 0, 0, 0.25) 3px 4px, rgba(255, 255, 255, 0.08) 4px 9px, rgba(0, 0, 0, 0.18) 9px 11px);
+}
+
+.metal-sheen {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    background:
+        linear-gradient(118deg, transparent 30%, rgba(255, 255, 255, 0.4) 44%, rgba(255, 255, 255, 0.06) 50%, transparent 62%),
+        radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, 0.35), transparent 60%);
+    transform: translateX(-12%);
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.metal-card:hover .metal-sheen { transform: translateX(18%); }
+
+@media (prefers-reduced-motion: reduce) {
+    .metal-sheen { transition: none; }
 }

@@ -1,6 +1,6 @@
-import { useRef, useEffect, useState } from "react";
-import { motion, useInView, useMotionValue, useTransform, animate, AnimatePresence } from "framer-motion";
-import { Lock } from "lucide-react";
+import { useRef, useState } from "react";
+import { Reveal, useInView, Swap, CountUp } from "@/lib/motion";
+import { ArrowUpRight } from "lucide-react";
 import DecryptedText from "./ui/DecryptedText";
 
 const stats = [
@@ -9,7 +9,7 @@ const stats = [
         label: "Websites",
         theme: "orange",
         primary: "Designed and developed responsive websites across fintech, marketing, and dashboard platforms.",
-        secondary: "Handled UX, UI, and front-end implementation using HTML and CSS, delivering scalable and conversion-focused web experiences."
+        secondary: "Handled UX, UI, and UI development using HTML, CSS and React, delivering scalable and conversion-focused web experiences."
     },
     {
         number: 3,
@@ -23,17 +23,17 @@ const stats = [
         label: "Freelance",
         theme: "dark",
         primary: "Designed and developed digital products independently for freelance clients.",
-        secondary: "Delivered one mobile application design and two fully developed responsive websites, managing UX, UI, and front-end execution end to end."
+        secondary: "Delivered one mobile application design and two fully developed responsive websites, managing UX, UI, and UI development end to end."
     },
 ];
 
 export default function ProjectsSection() {
     return (
-        <section className="bg-[#0a0a0a] text-white py-24 sm:py-32 relative overflow-hidden" id="projects">
+        <section className="bg-[#050506] text-white py-24 sm:py-32 relative overflow-hidden" id="projects">
             {/* Background Ambience */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] bg-orange-900/10 rounded-full blur-[100px]" />
-                <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[100px]" />
+                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] scale-[1.6] bg-[radial-gradient(closest-side,rgba(200,255,61,0.06)_45%,transparent)]" />
+                <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] scale-[1.6] bg-[radial-gradient(closest-side,rgba(124,196,255,0.07)_45%,transparent)]" />
             </div>
 
             <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -54,7 +54,7 @@ export default function ProjectsSection() {
                                     text="Measurable"
                                     speed={40}
                                     maxIterations={15}
-                                    className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-500"
+                                    className="text-transparent bg-clip-text bg-gradient-to-r from-neon to-neon-blue"
                                     parentClassName="inline-block"
                                     animateOn="view"
                                 />
@@ -62,7 +62,7 @@ export default function ProjectsSection() {
                                     text="Impact"
                                     speed={40}
                                     maxIterations={15}
-                                    className="text-orange-300"
+                                    className="text-neon"
                                     parentClassName="inline-block"
                                     animateOn="view"
                                 />
@@ -70,38 +70,36 @@ export default function ProjectsSection() {
                             <span className="block mt-1">Across Digital Experiences.</span>
                         </h2>
 
-                        {/* Company work can't be shown here (office policy), so say so up front */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
+                        {/* Company work can't be shown here (office policy): one editorial line and a round CTA */}
+                        <Reveal
+                            from={{ opacity: 0, y: 16 }}
+                            to={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                            className="group mx-auto mt-10 max-w-3xl rounded-[32px] bg-gradient-to-b from-white/15 to-white/5 p-1.5 text-left shadow-2xl backdrop-blur-xl"
+                            className="mx-auto mt-14 max-w-4xl rounded-[28px] border border-white/10 bg-white/[0.03] p-6 text-left sm:p-10 md:p-12"
                         >
-                            {/* Same double-glass look as the stat cards */}
-                            <div className="relative flex flex-col gap-5 overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-tr from-[#2b1a10] via-[#151210] to-[#0d0d0d] p-6 sm:flex-row sm:items-center md:p-7">
-                                <div className="pointer-events-none absolute -left-10 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-[60px] transition-opacity duration-500 group-hover:opacity-80" />
-                                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl border border-orange-400/30 bg-gradient-to-br from-orange-400/25 to-orange-600/5">
-                                    <Lock className="size-6 text-orange-300" aria-hidden />
-                                </div>
-                                <div className="relative flex-1">
-                                    <span className="mb-2 inline-block rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-orange-300">
-                                        Under NDA
-                                    </span>
-                                    <p className="text-sm leading-relaxed text-white/70 md:text-base">
-                                        My company projects are <span className="text-white">live products</span>, but under my
-                                        company&apos;s policy I can&apos;t showcase them here. I&apos;m happy to walk you through
-                                        my role and process in an interview.
-                                    </p>
-                                </div>
+                            <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/45">Under NDA</span>
+                            {/* Heading with the round "Let's talk" button beside it, on every screen size */}
+                            <div className="mt-3 flex items-center justify-between gap-5 sm:gap-8">
+                                <p className="text-[1.65rem] font-bold leading-[1.1] tracking-tight text-white sm:text-4xl md:text-5xl">
+                                    Some of my best
+                                    <br />
+                                    work is <em className="font-bold text-neon">private.</em>
+                                </p>
                                 <a
                                     href="mailto:saikiran123.madasu@gmail.com"
-                                    className="relative shrink-0 self-start rounded-full bg-gradient-to-r from-amber-300 to-orange-500 px-5 py-3 text-sm font-semibold text-black transition-transform duration-200 hover:-translate-y-0.5 sm:self-center"
+                                    aria-label="Let's talk about my company work"
+                                    className="group flex shrink-0 flex-col items-center gap-2 sm:gap-3"
                                 >
-                                    Let&apos;s talk →
+                                    <span className="grid size-14 place-items-center rounded-full bg-neon text-black shadow-[0_0_30px_rgba(200,255,61,0.25)] transition-transform duration-300 group-hover:scale-105 sm:size-20 md:size-24">
+                                        <ArrowUpRight className="size-6 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-8 md:size-9" strokeWidth={2.2} />
+                                    </span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-neon sm:text-[11px]">Let&apos;s talk</span>
                                 </a>
                             </div>
-                        </motion.div>
+                            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/60 md:text-base lg:max-w-none lg:whitespace-nowrap">
+                                My company projects are live products, kept under NDA. Ask me for the story behind them in an interview.
+                            </p>
+                        </Reveal>
                     </div>
                 </div>
 
@@ -118,18 +116,7 @@ export default function ProjectsSection() {
 }
 
 function Counter({ value }: { value: number }) {
-    const count = useMotionValue(0);
-    const rounded = useTransform(count, (latest) => Math.round(latest));
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: true });
-
-    useEffect(() => {
-        if (isInView) {
-            animate(count, value, { duration: 2, ease: "easeOut" });
-        }
-    }, [isInView, value]);
-
-    return <motion.span ref={ref}>{rounded}</motion.span>;
+    return <CountUp value={value} duration={2} />;
 }
 
 function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
@@ -144,6 +131,7 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
                 return {
                     // Outer rim gradient
                     outer: 'from-white/10 to-white/5',
+                    metal: 'metal--rose',
                     // Inner content gradient (Sunset: Peach/Orange bottom-left -> Blue/Grey top-right)
                     inner: 'bg-gradient-to-tr from-[#FFB4A2] via-[#E5989B]/20 to-[#6D6875]/80',
                     text: 'text-[#FFD7BA]',
@@ -152,6 +140,7 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
             case 'silver':
                 return {
                     outer: 'from-white/20 to-white/5',
+                    metal: 'metal--silver',
                     inner: 'bg-gradient-to-tr from-white/90 via-[#A0A0A0]/20 to-[#2b2b2b]/90',
                     text: 'text-white',
                     accent: 'text-black'
@@ -159,31 +148,36 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
             case 'dark':
                 return {
                     outer: 'from-white/10 to-white/5',
+                    metal: 'metal--gunmetal',
                     inner: 'bg-gradient-to-tr from-[#2b2b2b] via-[#1a1a1a] to-black',
                     text: 'text-neutral-400',
                     accent: 'text-white'
                 };
             default:
-                return { outer: '', inner: '', text: '', accent: '' };
+                return { outer: '', metal: '', inner: '', text: '', accent: '' };
         }
     };
 
     const themeStyle = getThemeStyles(stat.theme);
 
     return (
-        <motion.div
+        <Reveal
             ref={cardRef}
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
+            from={{ opacity: 0, y: 40 }}
+            to={{ opacity: 1, y: 0 }}
+            play={isInView}
             transition={{ duration: 0.6, delay: index * 0.15, ease: "easeOut" }}
-            whileHover={{ y: -5 }}
+            hoverY={-5}
             onHoverStart={() => setIsHovered(true)}
             onHoverEnd={() => setIsHovered(false)}
             onClick={() => setIsHovered(!isHovered)}
-            className={`relative p-1.5 rounded-[48px] bg-gradient-to-b ${themeStyle.outer} backdrop-blur-xl shadow-2xl overflow-hidden min-h-[400px] md:min-h-[500px] flex flex-col group cursor-pointer`}
+            className={`metal-card ${themeStyle.metal} relative p-1.5 rounded-[48px] bg-gradient-to-b ${themeStyle.outer} shadow-2xl overflow-hidden min-h-[400px] md:min-h-[500px] flex flex-col group cursor-pointer`}
         >
             {/* Inner Content Container */}
-            <div className={`relative w-full h-full flex-grow rounded-[42px] p-6 md:p-8 flex flex-col justify-center overflow-hidden border border-white/10 ${themeStyle.inner} backdrop-blur-2xl transition-all duration-500`}>
+            <div className={`metal-face relative w-full h-full flex-grow rounded-[42px] p-6 md:p-8 flex flex-col justify-center overflow-hidden border border-white/10 ${themeStyle.inner} transition-all duration-500`}>
+                {/* Brushed grain, polished sheen and a light sweep on hover */}
+                <div className="metal-brush" aria-hidden="true" />
+                <div className="metal-sheen" aria-hidden="true" />
 
                 {/* Background Glow */}
                 {stat.theme !== 'dark' && (
@@ -206,38 +200,24 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
                         <p className={`text-2xl md:text-3xl font-medium tracking-wide ${themeStyle.accent}`}>{stat.label}</p>
 
                         <div className="relative">
-                            <AnimatePresence mode="wait">
-                                {!isHovered && (
-                                    <motion.p
-                                        key="primary"
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        transition={{ duration: 0.3 }}
-                                        className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-80 max-w-[95%] ${stat.theme === 'silver' ? 'text-black/80' : 'text-white/80'}`}
-                                    >
-                                        {stat.primary}
-                                    </motion.p>
-                                )}
-                                {isHovered && (
-                                    <motion.p
-                                        key="secondary"
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        transition={{ duration: 0.3 }}
-                                        className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-90 max-w-[95%] ${stat.theme === 'silver' ? 'text-black' : 'text-white'}`}
-                                    >
-                                        {stat.secondary}
-                                    </motion.p>
-                                )}
-                            </AnimatePresence>
+                            <Swap index={isHovered ? 1 : 0} duration={0.3}>
+                                <p
+                                    className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed max-w-[95%] ${stat.theme === 'silver' ? 'text-black/85' : 'text-white'}`}
+                                >
+                                    {stat.primary}
+                                </p>
+                                <p
+                                    className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-90 max-w-[95%] ${stat.theme === 'silver' ? 'text-black' : 'text-white'}`}
+                                >
+                                    {stat.secondary}
+                                </p>
+                            </Swap>
                         </div>
                     </div>
 
                 </div>
 
             </div>
-        </motion.div>
+        </Reveal>
     );
 }

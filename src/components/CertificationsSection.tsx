@@ -88,17 +88,17 @@ export default function CertificationsSection() {
             </div>
 
             <div className="max-w-7xl mx-auto px-4 md:px-6 w-full relative z-10 flex flex-col lg:flex-row items-center justify-center gap-32 lg:gap-32">
-                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center">
+                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center -translate-x-6 md:-translate-x-12 lg:translate-x-0">
                     <DisplayCards cards={group1} />
                 </div>
-                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center">
+                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center -translate-x-6 md:-translate-x-12 lg:translate-x-0">
                     <DisplayCards cards={group2} />
                 </div>
             </div>
 
             {/* Decorative background blur */}
-            <div className="absolute top-[20%] right-[10%] w-[300px] h-[300px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-[20%] left-[10%] w-[300px] h-[300px] bg-orange-900/10 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute top-[20%] right-[10%] w-[300px] h-[300px] scale-[1.8] bg-[radial-gradient(closest-side,rgba(28,57,142,0.1)_40%,transparent)] pointer-events-none" />
+            <div className="absolute bottom-[20%] left-[10%] w-[300px] h-[300px] scale-[1.8] bg-[radial-gradient(closest-side,rgba(126,42,12,0.1)_40%,transparent)] pointer-events-none" />
 
         </section>
     );
