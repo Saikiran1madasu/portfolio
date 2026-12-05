@@ -427,6 +427,8 @@ body {
    fine brushed grain and engraved text. Each finish sets five tones from highlight to shadow. */
 .metal--rose { --m1: #f9dccf; --m2: #d8a08f; --m3: #ad7466; --m4: #6e4440; --m5: #352221; }
 .metal--silver { --m1: #ffffff; --m2: #e6e8ec; --m3: #b9bdc4; --m4: #868a92; --m5: #5c6067; }
+.metal--silver { --scrim: rgba(255, 255, 255, 0.22); }
+.metal--rose { --scrim: rgba(40, 18, 14, 0.42); }
 .metal--gunmetal { --m1: #9ea3ab; --m2: #6c7179; --m3: #44484f; --m4: #24262a; --m5: #0c0d0f; }
 
 .metal-card {
@@ -442,6 +444,8 @@ body {
 .metal-face {
     /* Reflection bands: bright streak, falling into shadow, a second hard highlight, deep reflection, soft bounce */
     background:
+        /* a soft shade over the lower half, where the text sits, so the words always read */
+        linear-gradient(180deg, transparent 22%, var(--scrim, rgba(0, 0, 0, 0.3)) 62%, var(--scrim, rgba(0, 0, 0, 0.3))),
         /* a flat wash of the mid tone takes the edge off the contrast */
         linear-gradient(color-mix(in srgb, var(--m3) 62%, transparent), color-mix(in srgb, var(--m3) 62%, transparent)),
         radial-gradient(90% 55% at 18% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
@@ -462,6 +466,10 @@ body {
 .metal--rose .metal-face h4, .metal--rose .metal-face p, .metal--rose .metal-face span,
 .metal--gunmetal .metal-face h4, .metal--gunmetal .metal-face p, .metal--gunmetal .metal-face span {
     text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+/* Body copy on the dark metals: a soft dark halo keeps it readable over any reflection */
+.metal--rose .metal-face p, .metal--gunmetal .metal-face p {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.25);
 }
 .metal--silver .metal-face h4, .metal--silver .metal-face p, .metal--silver .metal-face span {
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.25);
@@ -484,7 +492,7 @@ body {
     pointer-events: none;
     mix-blend-mode: overlay;
     background:
-        linear-gradient(118deg, transparent 30%, rgba(255, 255, 255, 0.7) 44%, rgba(255, 255, 255, 0.1) 50%, transparent 62%),
+        linear-gradient(118deg, transparent 30%, rgba(255, 255, 255, 0.4) 44%, rgba(255, 255, 255, 0.06) 50%, transparent 62%),
         radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, 0.35), transparent 60%);
     transform: translateX(-12%);
     transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);

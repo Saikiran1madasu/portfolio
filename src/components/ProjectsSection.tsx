@@ -202,7 +202,7 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
                         <div className="relative">
                             <Swap index={isHovered ? 1 : 0} duration={0.3}>
                                 <p
-                                    className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-80 max-w-[95%] ${stat.theme === 'silver' ? 'text-black/80' : 'text-white/80'}`}
+                                    className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed max-w-[95%] ${stat.theme === 'silver' ? 'text-black/85' : 'text-white'}`}
                                 >
                                     {stat.primary}
                                 </p>
