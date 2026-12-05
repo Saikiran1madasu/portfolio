@@ -344,6 +344,8 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
     const far = Math.hypot(w, h);
     // Offset half a step so no ray runs straight up or down through the centre
     const rays = Array.from({ length: 20 }, (_, i) => ((i + 0.5) / 20) * Math.PI * 2);
+    // A lighter, hotter tint of the arc colour for the travelling spark
+    const mix = (rgb: string) => rgb.split(",").map((v) => Math.round(+v + (255 - +v) * 0.55)).join(",");
     // Each arc fades in from one end and out at the other, like the reference
     const neon = (arx: number, ary: number, from: number, to: number, rgb: string, width: number, key: string) => {
         const pt = (deg: number) => [cx + arx * Math.cos((deg * Math.PI) / 180), cy + ary * Math.sin((deg * Math.PI) / 180)];
@@ -363,6 +365,8 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
                 <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 5} opacity={0.45} filter="url(#hero-glow-lg)" />
                 <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 2.2} opacity={0.8} filter="url(#hero-glow-sm)" />
                 <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width} />
+                {/* A bright spark that runs along the arc, again and again */}
+                <path className="hero-arc-pulse" pathLength={1} d={d} stroke={`rgb(${mix(rgb)})`} strokeWidth={width * 1.6} strokeDasharray="0.14 1.14" strokeDashoffset={0.14} opacity={0} />
             </g>
         );
     };
@@ -472,11 +476,17 @@ function HeroGeometric({
     const leadRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
     const introDone = React.useRef(false);
     const heroOnScreen = React.useRef(true);
+    const sparkLoop = React.useRef<gsap.core.Timeline | null>(null);
     React.useEffect(() => {
         const el = heroRef.current;
         if (!el || typeof IntersectionObserver === "undefined") return;
         const io = new IntersectionObserver((entries) => {
             heroOnScreen.current = entries[entries.length - 1].isIntersecting;
+            // The arc sparks only run while the hero is on screen
+            if (sparkLoop.current) {
+                if (heroOnScreen.current) sparkLoop.current.resume();
+                else sparkLoop.current.pause();
+            }
         });
         io.observe(el);
         return () => io.disconnect();
@@ -691,6 +701,18 @@ function HeroGeometric({
             tl.fromTo(backdropRef.current, { scale: 0.12, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 1.25, ease: "power3.inOut" }, 0.95);
             // 3. Only after the frames have landed: arcs draw, then the text and the scroll button
             tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power3.out" }, 2.1);
+            // 4. Once drawn, a spark keeps running along each neon arc, one after another (light: no blur on the spark)
+            tl.add(() => {
+                const sparks = gsap.utils.toArray<SVGPathElement>(".hero-arc-pulse");
+                const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.6 });
+                sparks.forEach((el, i) => {
+                    loop.fromTo(el, { strokeDashoffset: 0.14, opacity: 0 }, { strokeDashoffset: -1, duration: 2.2, ease: "power1.inOut" }, i * 0.7);
+                    loop.to(el, { opacity: 0.9, duration: 0.4, ease: "power1.out" }, i * 0.7);
+                    loop.to(el, { opacity: 0, duration: 0.5, ease: "power1.in" }, i * 0.7 + 1.7);
+                });
+                sparkLoop.current = loop;
+                if (!heroOnScreen.current) loop.pause();
+            }, 3.0);
             // The dark pool behind the text comes in with the text, so it never hides the frames spinning in the middle
             tl.fromTo(".hero-pool", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" }, 1.9);
             tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 2.35);
@@ -698,6 +720,8 @@ function HeroGeometric({
         }, heroRef);
         return () => {
             if (idle) gsap.ticker.remove(idle);
+            sparkLoop.current?.kill();
+            sparkLoop.current = null;
             ctx.revert();
             introDone.current = false;
         };
