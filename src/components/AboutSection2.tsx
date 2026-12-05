@@ -10,13 +10,9 @@ function RoleSwap() {
     const box = useRef<HTMLSpanElement>(null);
     const items = useRef<(HTMLSpanElement | null)[]>([]);
     useLayoutEffect(() => {
-        const width = (i: number) => items.current[i]?.offsetWidth ?? 0;
+        // The box keeps one fixed size (the longest role) and both roles sit centred in it, so it never resizes
         let index = 0;
         items.current.forEach((el, i) => el && gsap.set(el, { yPercent: i === 0 ? 0 : 110, opacity: i === 0 ? 1 : 0 }));
-        const fit = () => box.current && gsap.set(box.current, { width: width(index) });
-        fit();
-        document.fonts?.ready.then(fit);
-        window.addEventListener("resize", fit);
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const id = window.setInterval(() => {
             const prev = items.current[index];
@@ -26,16 +22,13 @@ function RoleSwap() {
             if (reduce) {
                 gsap.set(prev, { opacity: 0 });
                 gsap.set(next, { yPercent: 0, opacity: 1 });
-                fit();
                 return;
             }
             gsap.to(prev, { yPercent: -110, opacity: 0, duration: 0.5, ease: "power3.out" });
             gsap.fromTo(next, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "power3.out", delay: 0.12 });
-            gsap.to(box.current, { width: width(index), duration: 0.55, ease: "power2.inOut" });
         }, 2800);
         return () => {
             window.clearInterval(id);
-            window.removeEventListener("resize", fit);
         };
     }, []);
     return (
@@ -43,7 +36,7 @@ function RoleSwap() {
             <span className="sr-only">{ROLES.join(" and ")}</span>
             <span ref={box} aria-hidden="true" className="relative inline-grid overflow-hidden whitespace-nowrap align-bottom py-[0.08em] -my-[0.08em]">
                 {ROLES.map((r, i) => (
-                    <span key={r} ref={(el) => { items.current[i] = el; }} className="[grid-area:1/1] justify-self-start">
+                    <span key={r} ref={(el) => { items.current[i] = el; }} className="[grid-area:1/1] justify-self-center">
                         {r}
                     </span>
                 ))}

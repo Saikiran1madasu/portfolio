@@ -9,7 +9,7 @@ const stats = [
         label: "Websites",
         theme: "orange",
         primary: "Designed and developed responsive websites across fintech, marketing, and dashboard platforms.",
-        secondary: "Handled UX, UI, and front-end implementation using HTML and CSS, delivering scalable and conversion-focused web experiences."
+        secondary: "Handled UX, UI, and UI development using HTML, CSS and React, delivering scalable and conversion-focused web experiences."
     },
     {
         number: 3,
@@ -23,7 +23,7 @@ const stats = [
         label: "Freelance",
         theme: "dark",
         primary: "Designed and developed digital products independently for freelance clients.",
-        secondary: "Delivered one mobile application design and two fully developed responsive websites, managing UX, UI, and front-end execution end to end."
+        secondary: "Delivered one mobile application design and two fully developed responsive websites, managing UX, UI, and UI development end to end."
     },
 ];
 
@@ -96,7 +96,7 @@ export default function ProjectsSection() {
                                     <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-neon sm:text-[11px]">Let&apos;s talk</span>
                                 </a>
                             </div>
-                            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/60 md:text-base">
+                            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/60 md:text-base lg:max-w-none lg:whitespace-nowrap">
                                 My company projects are live products, kept under NDA. Ask me for the story behind them in an interview.
                             </p>
                         </Reveal>
