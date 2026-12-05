@@ -10,7 +10,7 @@ const resumes = [
         id: "designed",
         label: "Designed resume",
         link: `${RESUME_SITE}?resume=designed`,
-        // The orange designed PDF ships with the portfolio itself (public/)
+        // The designed PDF (portfolio colours) ships with the portfolio itself (public/)
         pdf: `${import.meta.env.BASE_URL}Madasu_Sai_Kiran_UX_UI_Designer_Resume.pdf`,
     },
 ];

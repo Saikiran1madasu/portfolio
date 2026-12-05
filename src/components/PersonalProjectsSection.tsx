@@ -10,6 +10,15 @@ import imgWeather from '../assets/personalproject/weather.webp';
 import imgStyle from '../assets/personalproject/stylye.webp';
 import imgEdguru from '../assets/personalproject/edguru.webp';
 
+// Kept outside the component: a new array on every render would rebuild the WebGL gallery each time
+const GALLERY_ITEMS = [
+    { image: imgRummy, text: 'Rummy', link: '/project/rummy' },
+    { image: imgStream, text: 'Stream ARA', link: '/project/stream' },
+    { image: imgWeather, text: 'Weather', link: '/project/weather' },
+    { image: imgStyle, text: 'Stylye AI', link: '/project/ai' },
+    { image: imgEdguru, text: 'Edguru', link: '/project/edguru' },
+];
+
 export default function PersonalProjectsSection() {
     const sectionRef = useRef(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
@@ -59,13 +68,7 @@ export default function PersonalProjectsSection() {
                         textColor="#ffffff"
                         borderRadius={0.05}
                         onItemClick={handleItemClick}
-                        items={[
-                            { image: imgRummy, text: 'Rummy', link: '/project/rummy' },
-                            { image: imgStream, text: 'Stream ARA', link: '/project/stream' },
-                            { image: imgWeather, text: 'Weather', link: '/project/weather' },
-                            { image: imgStyle, text: 'Stylye AI', link: '/project/ai' },
-                            { image: imgEdguru, text: 'Edguru', link: '/project/edguru' }
-                        ]}
+                        items={GALLERY_ITEMS}
                     />
                 )}
             </div>
