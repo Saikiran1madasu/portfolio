@@ -205,13 +205,23 @@ class Media {
         img.onload = () => {
             // Wait until the picture is fully decoded, then flag the texture for upload. Without the
             // explicit flag a fast scroll could leave the cards drawn black: the upload was skipped.
-            const apply = () => {
-                texture.image = img;
+            const apply = (source: HTMLImageElement | ImageBitmap) => {
+                texture.image = source;
                 texture.needsUpdate = true;
                 this.program.uniforms.uImageSizes.value = [img.naturalWidth, img.naturalHeight];
             };
-            if (img.decode) img.decode().then(apply, apply);
-            else apply();
+            // Hand WebGL a ready, decoded bitmap (decoded off the main thread). Uploading a plain <img>
+            // made the browser decode it again inside the draw loop, which stuttered the scroll.
+            // A bitmap ignores WebGL's flip setting, so it is flipped here instead.
+            if (typeof createImageBitmap === 'function') {
+                createImageBitmap(img, { imageOrientation: 'flipY' })
+                    .then((bmp) => {
+                        texture.flipY = false;
+                        apply(bmp);
+                    })
+                    .catch(() => apply(img));
+            } else if (img.decode) img.decode().then(() => apply(img), () => apply(img));
+            else apply(img);
         };
     }
     createMesh() {

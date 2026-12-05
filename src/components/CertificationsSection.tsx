@@ -97,8 +97,8 @@ export default function CertificationsSection() {
             </div>
 
             {/* Decorative background blur */}
-            <div className="absolute top-[20%] right-[10%] w-[300px] h-[300px] bg-blue-900/10 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-[20%] left-[10%] w-[300px] h-[300px] bg-orange-900/10 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute top-[20%] right-[10%] w-[300px] h-[300px] scale-[1.8] bg-[radial-gradient(closest-side,rgba(28,57,142,0.1)_40%,transparent)] pointer-events-none" />
+            <div className="absolute bottom-[20%] left-[10%] w-[300px] h-[300px] scale-[1.8] bg-[radial-gradient(closest-side,rgba(126,42,12,0.1)_40%,transparent)] pointer-events-none" />
 
         </section>
     );

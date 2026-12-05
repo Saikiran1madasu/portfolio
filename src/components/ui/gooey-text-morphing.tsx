@@ -28,14 +28,24 @@ export function GooeyText({
         let morph = 0;
         let cooldown = cooldownTime;
 
+        // Past about 24px of blur the threshold filter already makes the text invisible, so a
+        // larger blur only costs paint time. Hide the span instead: it looks exactly the same.
+        const MAX_VISIBLE_BLUR = 24;
+        const applyBlur = (el: HTMLSpanElement, fraction: number) => {
+            const blur = 8 / fraction - 8;
+            if (!(blur < MAX_VISIBLE_BLUR)) {
+                el.style.filter = "";
+                el.style.opacity = "0%";
+                return;
+            }
+            el.style.filter = blur > 0.05 ? `blur(${blur}px)` : "";
+            el.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+        };
+
         const setMorph = (fraction: number) => {
             if (text1Ref.current && text2Ref.current) {
-                text2Ref.current.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
-                text2Ref.current.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
-
-                fraction = 1 - fraction;
-                text1Ref.current.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
-                text1Ref.current.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+                applyBlur(text2Ref.current, fraction);
+                applyBlur(text1Ref.current, 1 - fraction);
             }
         };
 
@@ -105,7 +115,7 @@ export function GooeyText({
         const el = containerRef.current?.parentElement ?? containerRef.current;
         let observer: IntersectionObserver | undefined;
         if (el && typeof IntersectionObserver !== "undefined") {
-            observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()));
+            observer = new IntersectionObserver((entries) => (entries[entries.length - 1].isIntersecting ? start() : stop()));
             observer.observe(el);
         } else {
             start();

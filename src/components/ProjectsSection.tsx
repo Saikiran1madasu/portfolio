@@ -32,8 +32,8 @@ export default function ProjectsSection() {
         <section className="bg-[#050506] text-white py-24 sm:py-32 relative overflow-hidden" id="projects">
             {/* Background Ambience */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] bg-neon/[0.06] rounded-full blur-[100px]" />
-                <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] bg-neon-blue/[0.07] rounded-full blur-[100px]" />
+                <div className="absolute top-[10%] left-[10%] w-[500px] h-[500px] scale-[1.6] bg-[radial-gradient(closest-side,rgba(200,255,61,0.06)_45%,transparent)]" />
+                <div className="absolute bottom-[10%] right-[10%] w-[500px] h-[500px] scale-[1.6] bg-[radial-gradient(closest-side,rgba(124,196,255,0.07)_45%,transparent)]" />
             </div>
 
             <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -182,10 +182,10 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
             onHoverStart={() => setIsHovered(true)}
             onHoverEnd={() => setIsHovered(false)}
             onClick={() => setIsHovered(!isHovered)}
-            className={`metal-card ${themeStyle.metal} relative p-1.5 rounded-[48px] bg-gradient-to-b ${themeStyle.outer} backdrop-blur-xl shadow-2xl overflow-hidden min-h-[400px] md:min-h-[500px] flex flex-col group cursor-pointer`}
+            className={`metal-card ${themeStyle.metal} relative p-1.5 rounded-[48px] bg-gradient-to-b ${themeStyle.outer} shadow-2xl overflow-hidden min-h-[400px] md:min-h-[500px] flex flex-col group cursor-pointer`}
         >
             {/* Inner Content Container */}
-            <div className={`metal-face relative w-full h-full flex-grow rounded-[42px] p-6 md:p-8 flex flex-col justify-center overflow-hidden border border-white/10 ${themeStyle.inner} backdrop-blur-2xl transition-all duration-500`}>
+            <div className={`metal-face relative w-full h-full flex-grow rounded-[42px] p-6 md:p-8 flex flex-col justify-center overflow-hidden border border-white/10 ${themeStyle.inner} transition-all duration-500`}>
                 {/* Brushed grain, polished sheen and a light sweep on hover */}
                 <div className="metal-brush" aria-hidden="true" />
                 <div className="metal-sheen" aria-hidden="true" />

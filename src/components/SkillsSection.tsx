@@ -142,7 +142,7 @@ function SkillCard({ skill, index }: { skill: typeof skills[0]; index: number })
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="group relative p-5 sm:p-6 md:p-10 rounded-2xl bg-white/5 backdrop-blur-md border border-neon/30 shadow-[0_0_15px_rgba(200,255,61,0.12)] overflow-hidden"
+            className="group relative p-5 sm:p-6 md:p-10 rounded-2xl bg-white/5 border border-neon/30 shadow-[0_0_15px_rgba(200,255,61,0.12)] overflow-hidden"
         >
             <span className="block font-mono text-xs text-neon/60 mb-2">{String(index + 1).padStart(2, "0")}</span>
             <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">{skill.title}</h3>
