@@ -1,5 +1,5 @@
-import { useRef, useEffect, useState } from "react";
-import { motion, useInView, useMotionValue, useTransform, animate, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import { Reveal, useInView, Swap, CountUp } from "@/lib/motion";
 import { ArrowUpRight } from "lucide-react";
 import DecryptedText from "./ui/DecryptedText";
 
@@ -71,10 +71,9 @@ export default function ProjectsSection() {
                         </h2>
 
                         {/* Company work can't be shown here (office policy): one editorial line and a round CTA */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
+                        <Reveal
+                            from={{ opacity: 0, y: 16 }}
+                            to={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
                             className="mx-auto mt-14 max-w-4xl rounded-[28px] border border-white/10 bg-white/[0.03] p-6 text-left sm:p-10 md:p-12"
                         >
@@ -100,7 +99,7 @@ export default function ProjectsSection() {
                             <p className="mt-5 max-w-md text-sm leading-relaxed text-white/60 md:text-base">
                                 My company projects are live products, kept under NDA. Ask me for the story behind them in an interview.
                             </p>
-                        </motion.div>
+                        </Reveal>
                     </div>
                 </div>
 
@@ -117,18 +116,7 @@ export default function ProjectsSection() {
 }
 
 function Counter({ value }: { value: number }) {
-    const count = useMotionValue(0);
-    const rounded = useTransform(count, (latest) => Math.round(latest));
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: true });
-
-    useEffect(() => {
-        if (isInView) {
-            animate(count, value, { duration: 2, ease: "easeOut" });
-        }
-    }, [isInView, value]);
-
-    return <motion.span ref={ref}>{rounded}</motion.span>;
+    return <CountUp value={value} duration={2} />;
 }
 
 function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
@@ -173,12 +161,13 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
     const themeStyle = getThemeStyles(stat.theme);
 
     return (
-        <motion.div
+        <Reveal
             ref={cardRef}
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
+            from={{ opacity: 0, y: 40 }}
+            to={{ opacity: 1, y: 0 }}
+            play={isInView}
             transition={{ duration: 0.6, delay: index * 0.15, ease: "easeOut" }}
-            whileHover={{ y: -5 }}
+            hoverY={-5}
             onHoverStart={() => setIsHovered(true)}
             onHoverEnd={() => setIsHovered(false)}
             onClick={() => setIsHovered(!isHovered)}
@@ -211,38 +200,24 @@ function StatsCard({ stat, index }: { stat: typeof stats[0], index: number }) {
                         <p className={`text-2xl md:text-3xl font-medium tracking-wide ${themeStyle.accent}`}>{stat.label}</p>
 
                         <div className="relative">
-                            <AnimatePresence mode="wait">
-                                {!isHovered && (
-                                    <motion.p
-                                        key="primary"
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        transition={{ duration: 0.3 }}
-                                        className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-80 max-w-[95%] ${stat.theme === 'silver' ? 'text-black/80' : 'text-white/80'}`}
-                                    >
-                                        {stat.primary}
-                                    </motion.p>
-                                )}
-                                {isHovered && (
-                                    <motion.p
-                                        key="secondary"
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        transition={{ duration: 0.3 }}
-                                        className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-90 max-w-[95%] ${stat.theme === 'silver' ? 'text-black' : 'text-white'}`}
-                                    >
-                                        {stat.secondary}
-                                    </motion.p>
-                                )}
-                            </AnimatePresence>
+                            <Swap index={isHovered ? 1 : 0} duration={0.3}>
+                                <p
+                                    className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-80 max-w-[95%] ${stat.theme === 'silver' ? 'text-black/80' : 'text-white/80'}`}
+                                >
+                                    {stat.primary}
+                                </p>
+                                <p
+                                    className={`absolute top-0 left-0 text-sm md:text-base font-normal leading-relaxed opacity-90 max-w-[95%] ${stat.theme === 'silver' ? 'text-black' : 'text-white'}`}
+                                >
+                                    {stat.secondary}
+                                </p>
+                            </Swap>
                         </div>
                     </div>
 
                 </div>
 
             </div>
-        </motion.div>
+        </Reveal>
     );
 }

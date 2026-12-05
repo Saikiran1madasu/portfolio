@@ -471,6 +471,16 @@ function HeroGeometric({
     const roleBoxRef = React.useRef<HTMLSpanElement>(null);
     const leadRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
     const introDone = React.useRef(false);
+    const heroOnScreen = React.useRef(true);
+    React.useEffect(() => {
+        const el = heroRef.current;
+        if (!el || typeof IntersectionObserver === "undefined") return;
+        const io = new IntersectionObserver((entries) => {
+            heroOnScreen.current = entries[entries.length - 1].isIntersecting;
+        });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
     const { w, h } = useSize(heroRef);
     const tall = w > 0 && w / h < 1.15;
     const unit = tall ? Math.min(w / 640, 1) : Math.min(w / 1672, h / 900) * 1.02;
@@ -641,7 +651,9 @@ function HeroGeometric({
             const LAP = 120;
             idle = () => {
                 o.drift += gsap.ticker.deltaRatio(60) / 60 / LAP;
-                placeFrames();
+                // Off screen the glide keeps counting but nothing is drawn, so scrolling the rest of the page
+                // doesn't pay for it. Coming back, the frames are exactly where they would have been.
+                if (heroOnScreen.current) placeFrames();
             };
             gsap.ticker.add(idle);
         };

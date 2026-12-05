@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Presence } from "@/lib/motion";
 import { FileText, MessageCircle, Mail, Send, Linkedin, X, ExternalLink, Link2, Check, Download, ArrowUpRight } from "lucide-react";
 
 // The resume lives on the resume site; "?resume=designed" opens a clean view of just
@@ -85,13 +85,11 @@ export default function FloatingDock() {
         <div className="fixed bottom-4 right-4 md:bottom-8 md:right-6 z-50 flex flex-col items-end gap-4">
 
             {/* Resume menu (Raise Up) */}
-            <AnimatePresence>
-                {isResumeOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        transition={{ duration: 0.2 }}
+            <Presence
+                        show={isResumeOpen}
+                        from={{ opacity: 0, y: 20, scale: 0.95 }}
+                        to={{ opacity: 1, y: 0, scale: 1 }}
+                        duration={0.2}
                         className="mb-2 w-[310px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
                     >
                         <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
@@ -101,18 +99,14 @@ export default function FloatingDock() {
                             </button>
                         </div>
                         {resumes.map((r) => <ResumeRow key={r.id} resume={r} />)}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            </Presence>
 
             {/* Contact menu (Raise Up): same card as the Resume menu */}
-            <AnimatePresence>
-                {isContactOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        transition={{ duration: 0.2 }}
+            <Presence
+                        show={isContactOpen}
+                        from={{ opacity: 0, y: 20, scale: 0.95 }}
+                        to={{ opacity: 1, y: 0, scale: 1 }}
+                        duration={0.2}
                         className="mb-2 w-[310px] rounded-2xl border border-white/15 bg-neutral-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
                     >
                         <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
@@ -136,9 +130,7 @@ export default function FloatingDock() {
                                 <ArrowUpRight className="size-4 shrink-0 text-white/30 group-hover:text-neon transition-colors" />
                             </a>
                         ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            </Presence>
 
             {/* Main Dock */}
             <div className="flex items-center gap-2 p-1 md:gap-3 md:p-2 rounded-full bg-gradient-to-b from-zinc-700/20 via-zinc-900/90 to-zinc-950 border border-white/10 border-t-white/20 backdrop-blur-xl shadow-[0_20px_40px_-12px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.2)] ring-1 ring-white/5">

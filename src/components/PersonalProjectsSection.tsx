@@ -1,5 +1,5 @@
 import { useRef, useCallback } from 'react';
-import { useInView } from 'framer-motion';
+import { useInView } from '@/lib/motion';
 import { useNavigate } from 'react-router-dom';
 import CircularGallery from './ui/CircularGallery';
 import DecryptedText from './ui/DecryptedText';
