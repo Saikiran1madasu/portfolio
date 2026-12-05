@@ -203,20 +203,20 @@ const WIDE: Place[] = [
 
 // Phones and portrait tablets: fewer, smaller frames on the same idea
 const TALL: Place[] = [
-    { kind: "browser", s: 0.8, rz: 11, ry: 20, glow: "sky", fade: "to top right" },
-    { kind: "grid", s: 0.72, rz: 6, ry: 0, dim: true },
-    { kind: "phone", s: 0.85, rz: 18, ry: -14, glow: "lime", fade: "to left" },
-    { kind: "profile", s: 0.72, rz: -9, ry: -6, dim: true },
-    { kind: "browser2", s: 0.8, rz: 13, ry: -18, glow: "sky", fade: "to top left" },
-    { kind: "bars", s: 0.72, rz: 9, ry: 8, dim: true },
-    { kind: "phone", s: 0.85, rz: -18, ry: 18, glow: "lime", fade: "to top right" },
-    { kind: "profile", s: 0.72, rz: -6, ry: 0, dim: true },
+    { kind: "browser", s: 0.66, rz: 11, ry: 20, glow: "sky", fade: "to top right" },
+    { kind: "grid", s: 0.6, rz: 6, ry: 0, dim: true },
+    { kind: "phone", s: 0.7, rz: 18, ry: -14, glow: "lime", fade: "to left" },
+    { kind: "profile", s: 0.6, rz: -9, ry: -6, dim: true },
+    { kind: "browser2", s: 0.66, rz: 13, ry: -18, glow: "sky", fade: "to top left" },
+    { kind: "bars", s: 0.6, rz: 9, ry: 8, dim: true },
+    { kind: "phone", s: 0.7, rz: -18, ry: 18, glow: "lime", fade: "to top right" },
+    { kind: "profile", s: 0.6, rz: -6, ry: 0, dim: true },
 ];
 
 /** The orbit the frames ride: the white dashed ring on wide screens, the inner blue one on phones */
 function orbitOf(w: number, h: number, tall: boolean) {
     return tall
-        ? { cx: w / 2, cy: h / 2, rx: w * 0.62 * 0.72, ry: h * 0.43 * 0.66 }
+        ? { cx: w / 2, cy: h / 2, rx: w * 0.44, ry: h * 0.38 }
         : { cx: w / 2, cy: h / 2, rx: w * 0.47 * 0.86, ry: h * 0.43 * 0.82 };
 }
 
@@ -339,8 +339,8 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
     if (!w) return null;
     const cx = w / 2;
     const cy = h / 2;
-    const rx = tall ? w * 0.62 : w * 0.47;
-    const ry = tall ? h * 0.43 : h * 0.43;
+    const rx = tall ? w * 0.44 / 0.86 : w * 0.47;
+    const ry = tall ? h * 0.38 / 0.82 : h * 0.43;
     const far = Math.hypot(w, h);
     // Offset half a step so no ray runs straight up or down through the centre
     const rays = Array.from({ length: 20 }, (_, i) => ((i + 0.5) / 20) * Math.PI * 2);
@@ -466,6 +466,7 @@ function HeroGeometric({
     const heroRef = React.useRef<HTMLElement>(null);
     const backdropRef = React.useRef<HTMLDivElement>(null);
     const cardsRef = React.useRef<HTMLDivElement>(null);
+    const contentRef = React.useRef<HTMLDivElement>(null);
     const dotRef = React.useRef<HTMLSpanElement>(null);
     const roleBoxRef = React.useRef<HTMLSpanElement>(null);
     const leadRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
@@ -490,6 +491,8 @@ function HeroGeometric({
         table: [] as number[][],
         dims: [] as { w: number; h: number; rz: number }[],
         rel: [] as number[],
+        // Phones: the box the text sits in (half width / half height from the centre). Frames fade while inside it.
+        lane: null as null | { hw: number; hh: number },
         at: null as null | ((f: number) => readonly [number, number]),
     });
 
@@ -586,7 +589,17 @@ function HeroGeometric({
             const [x0, y0] = at(start + r0[i] + (r1[i] - r0[i]) * t);
             const x = x0 * o.spread;
             const y = y0 * o.spread;
-            gsap.set(el, { x: x * c - y * sn, y: x * sn + y * c, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * grow });
+            const fx = x * c - y * sn;
+            const fy = x * sn + y * c;
+            let alpha = 1;
+            if (o.lane) {
+                // Distance outside the text box; a soft 40px edge, down to 22% inside it
+                const dx = Math.max(0, Math.abs(fx) - o.lane.hw);
+                const dy = Math.max(0, Math.abs(fy) - o.lane.hh);
+                const k = Math.min(1, Math.hypot(dx, dy) / 40);
+                alpha = 0.22 + 0.78 * k * k * (3 - 2 * k);
+            }
+            gsap.set(el, { x: fx, y: fy, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * grow, opacity: alpha });
         });
     }, []);
 
@@ -604,7 +617,13 @@ function HeroGeometric({
         }));
         const sum = dims.reduce((a, d) => a + Math.hypot(d.w, d.h), 0);
         const fit = Math.min(1.25, (at.total * 0.505) / sum);
-        Object.assign(orbit.current, { at, fit, total: at.total, dims, rel: [] });
+        // Phones: measure the text block so frames passing behind it fade out and it stays readable
+        let lane: null | { hw: number; hh: number } = null;
+        if (tall && w < 640 && contentRef.current) {
+            const el = contentRef.current;
+            lane = { hw: el.offsetWidth / 2 - 6, hh: el.offsetHeight / 2 + 4 };
+        }
+        Object.assign(orbit.current, { at, fit, total: at.total, dims, rel: [], lane });
         buildTable();
         placeFrames();
     }, [w, h, tall, unit, places, placeFrames, buildTable]);
@@ -751,7 +770,7 @@ function HeroGeometric({
                 aria-hidden="true"
             />
 
-            <div className="relative z-10 flex flex-col items-center text-center px-4 sm:px-8">
+            <div ref={contentRef} className="relative z-10 flex flex-col items-center text-center px-7 sm:px-8">
                 <p className="hero-reveal opacity-0 hero-wide font-bold uppercase tracking-[0.2em] pl-[0.2em] text-base sm:text-xl md:text-[1.65rem] text-white">
                     {title1}
                 </p>
@@ -798,13 +817,31 @@ function HeroGeometric({
                     style={{ background: LIME, boxShadow: `0 0 10px ${LIME}` }}
                     aria-hidden="true"
                 />
+
+                {/* Phones: two clear actions in place of the scroll arrow */}
+                <div className="hero-reveal opacity-0 mt-7 flex gap-3 sm:hidden">
+                    <button
+                        type="button"
+                        onClick={scrollDown}
+                        className="pointer-events-auto rounded-full px-6 py-3 text-sm font-semibold text-black"
+                        style={{ background: LIME, boxShadow: "0 0 18px rgba(200,255,61,0.35)" }}
+                    >
+                        View work
+                    </button>
+                    <a
+                        href="mailto:saikiran123.madasu@gmail.com"
+                        className="pointer-events-auto rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white"
+                    >
+                        Contact
+                    </a>
+                </div>
             </div>
 
             <button
                 type="button"
                 onClick={scrollDown}
                 aria-label="Scroll to the next section"
-                className="hero-scroll opacity-0 absolute bottom-24 sm:bottom-8 md:bottom-[6.5vh] left-1/2 -translate-x-1/2 z-20 grid place-items-center w-12 h-12 md:w-[60px] md:h-[60px] rounded-full border-[1.5px] border-white/85 text-white hover:border-[#c8ff3d] hover:text-[#c8ff3d] hover:shadow-[0_0_18px_rgba(200,255,61,0.45)] transition-colors"
+                className="hero-scroll opacity-0 absolute bottom-24 sm:bottom-8 md:bottom-[6.5vh] left-1/2 -translate-x-1/2 z-20 hidden sm:grid place-items-center w-12 h-12 md:w-[60px] md:h-[60px] rounded-full border-[1.5px] border-white/85 text-white hover:border-[#c8ff3d] hover:text-[#c8ff3d] hover:shadow-[0_0_18px_rgba(200,255,61,0.45)] transition-colors"
             >
                 <span className="hero-scroll-arrow grid place-items-center">
                     <ArrowDown className="w-5 h-5 md:w-6 md:h-6" strokeWidth={1.5} />

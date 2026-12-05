@@ -183,7 +183,7 @@ body {
 .hero-headline {
     font-family: 'Archivo', var(--font-sans);
     font-stretch: 118%;
-    font-size: clamp(1.6rem, 7.1vw, 3.2rem);
+    font-size: clamp(1.4rem, 6.1vw, 3.2rem);
     line-height: 1;
     letter-spacing: -0.015em;
     text-transform: uppercase;

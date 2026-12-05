@@ -141,17 +141,17 @@ export default function FloatingDock() {
             </AnimatePresence>
 
             {/* Main Dock */}
-            <div className="flex items-center gap-3 p-2 rounded-full bg-gradient-to-b from-zinc-700/20 via-zinc-900/90 to-zinc-950 border border-white/10 border-t-white/20 backdrop-blur-xl shadow-[0_20px_40px_-12px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.2)] ring-1 ring-white/5">
+            <div className="flex items-center gap-2 p-1 md:gap-3 md:p-2 rounded-full bg-gradient-to-b from-zinc-700/20 via-zinc-900/90 to-zinc-950 border border-white/10 border-t-white/20 backdrop-blur-xl shadow-[0_20px_40px_-12px_rgba(0,0,0,1),inset_0_1px_0_rgba(255,255,255,0.2)] ring-1 ring-white/5">
 
                 {/* Resume Button */}
                 <button
                     onClick={handleResumeClick}
-                    className="flex flex-col items-center justify-center gap-0.5 p-2 rounded-full hover:bg-white/5 transition-all group relative overflow-hidden min-w-[50px]"
+                    className="flex flex-col items-center justify-center gap-0.5 p-1.5 md:p-2 rounded-full hover:bg-white/5 transition-all group relative overflow-hidden min-w-[44px] md:min-w-[50px]"
                     title="Resume"
                     aria-expanded={isResumeOpen}
                 >
                     <div className="absolute inset-0 bg-gradient-to-r from-neon/10 to-neon-blue/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <FileText className="size-5 text-white/90 group-hover:text-neon-blue transition-colors" fill="currentColor" fillOpacity={0.2} />
+                    <FileText className="size-4 md:size-5 text-white/90 group-hover:text-neon-blue transition-colors" fill="currentColor" fillOpacity={0.2} />
                     <span className="text-[9px] font-medium text-white/80 group-hover:text-white transition-colors">Resume</span>
                 </button>
 
@@ -162,14 +162,14 @@ export default function FloatingDock() {
                 <button
                     onMouseEnter={() => { setIsResumeOpen(false); setIsContactOpen(true); }}
                     onClick={() => { setIsResumeOpen(false); setIsContactOpen(!isContactOpen); }}
-                    className={`flex flex-col items-center justify-center gap-0.5 p-2 rounded-full transition-all group relative overflow-hidden min-w-[50px] ${isContactOpen ? 'bg-white/10' : 'hover:bg-white/5'}`}
+                    className={`flex flex-col items-center justify-center gap-0.5 p-1.5 md:p-2 rounded-full transition-all group relative overflow-hidden min-w-[44px] md:min-w-[50px] ${isContactOpen ? 'bg-white/10' : 'hover:bg-white/5'}`}
                     title="Contact"
                 >
                     <div className="absolute inset-0 bg-gradient-to-r from-neon/10 to-neon-blue/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                     {isContactOpen ? (
-                        <X className="size-5 text-white/90 group-hover:text-red-300 transition-colors" />
+                        <X className="size-4 md:size-5 text-white/90 group-hover:text-red-300 transition-colors" />
                     ) : (
-                        <MessageCircle className="size-5 text-white/90 group-hover:text-neon transition-colors" fill="currentColor" fillOpacity={0.2} />
+                        <MessageCircle className="size-4 md:size-5 text-white/90 group-hover:text-neon transition-colors" fill="currentColor" fillOpacity={0.2} />
                     )}
                     <span className="text-[9px] font-medium text-white/80 group-hover:text-white transition-colors">Contact</span>
 
