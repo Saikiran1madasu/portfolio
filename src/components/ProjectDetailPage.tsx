@@ -188,13 +188,13 @@ export default function ProjectDetailPage() {
     // Page intro: back button, glow, then the hero lines one after another; the hero drifts up and fades as you scroll
     useLayoutEffect(() => {
         if (!project) return;
-        const clearBlur = (el: Element) => ((el as HTMLElement).style.filter = '');
+        const clearBlur = (el: Element) => { (el as HTMLElement).style.filter = ''; };
         const ctx = gsap.context(() => {
-            gsap.fromTo(backRef.current, { opacity: 0, x: -40, filter: 'blur(10px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.7, delay: 0.5, ease: toEase(easeOutExpo), onComplete: () => backRef.current && clearBlur(backRef.current) });
+            gsap.fromTo(backRef.current, { opacity: 0, x: -40, filter: 'blur(10px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.7, delay: 0.5, ease: toEase(easeOutExpo), onComplete: () => { if (backRef.current) clearBlur(backRef.current); } });
             gsap.fromTo(glowRef.current, { opacity: 0, scale: 0.5 }, { opacity: 0.07, scale: 1, duration: 2.5, ease: toEase('easeOut') });
             const items = gsap.utils.toArray<HTMLElement>('[data-fade-up]', heroContentRef.current);
             items.forEach((el, i) => {
-                gsap.fromTo(el, { opacity: 0, y: 30, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.2 + i * 0.12, ease: toEase(easeOutExpo), onComplete: () => clearBlur(el) });
+                gsap.fromTo(el, { opacity: 0, y: 30, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, delay: 0.2 + i * 0.12, ease: toEase(easeOutExpo), onComplete: () => { clearBlur(el); } });
                 const tags = el.querySelectorAll('[data-scale-in]');
                 if (tags.length) gsap.fromTo(tags, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, delay: 0.2 + i * 0.12, ease: toEase([0.34, 1.56, 0.64, 1]) });
             });
