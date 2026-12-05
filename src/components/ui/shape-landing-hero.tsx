@@ -608,6 +608,10 @@ function HeroGeometric({
                 const dy = Math.max(0, Math.abs(fy) - o.lane.hh);
                 const k = Math.min(1, Math.hypot(dx, dy) / 40);
                 alpha = 0.22 + 0.78 * k * k * (3 - 2 * k);
+                // During the intro the frames are packed in the middle before the text appears:
+                // keep them fully visible and only start fading once the ring has opened out
+                const open = Math.min(1, Math.max(0, (o.spread - 0.75) / 0.25));
+                alpha = 1 - (1 - alpha) * open;
             }
             gsap.set(el, { x: fx, y: fy, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * grow, opacity: alpha });
         });
@@ -687,6 +691,8 @@ function HeroGeometric({
             tl.fromTo(backdropRef.current, { scale: 0.12, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 1.25, ease: "power3.inOut" }, 0.95);
             // 3. Only after the frames have landed: arcs draw, then the text and the scroll button
             tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power3.out" }, 2.1);
+            // The dark pool behind the text comes in with the text, so it never hides the frames spinning in the middle
+            tl.fromTo(".hero-pool", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" }, 1.9);
             tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 2.35);
             tl.fromTo(".hero-scroll", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 3.0);
         }, heroRef);
@@ -777,8 +783,8 @@ function HeroGeometric({
 
             {/* Soft dark pool behind the text */}
             <div
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[4] pointer-events-none w-[120vw] h-[52svh] md:w-[64vw] md:h-[56svh]"
-                style={{ background: "radial-gradient(closest-side, rgba(0,0,0,0.9), rgba(0,0,0,0.6) 60%, rgba(0,0,0,0) 100%)" }}
+                className="hero-pool absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[4] pointer-events-none w-[120vw] h-[52svh] md:w-[64vw] md:h-[56svh]"
+                style={{ opacity: reduceMotion ? 1 : 0, background: "radial-gradient(closest-side, rgba(0,0,0,0.9), rgba(0,0,0,0.6) 60%, rgba(0,0,0,0) 100%)" }}
                 aria-hidden="true"
             />
 

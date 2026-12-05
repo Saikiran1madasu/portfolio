@@ -106,8 +106,7 @@ export default function SkillsSection() {
                         viewBox={`0 0 ${w} ${lineH}`}
                         aria-hidden
                     >
-                        {/* faint full track, with the bright line drawing over it on scroll */}
-                        <path d={d} stroke="rgba(255,255,255,0.08)" strokeWidth="2" fill="none" />
+                        {/* the line draws itself on scroll */}
                         <path
                             ref={lineRef}
                             d={d}
