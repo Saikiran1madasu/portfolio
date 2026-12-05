@@ -431,7 +431,7 @@ body {
 
 .metal-card {
     /* Chrome bevel rim: several sharp reflections running round the edge */
-    background-image: conic-gradient(from 210deg at 50% 50%, var(--m1), var(--m4) 12%, var(--m2) 22%, var(--m5) 34%, var(--m3) 46%, var(--m1) 55%, var(--m4) 66%, var(--m2) 78%, var(--m5) 88%, var(--m1)) !important;
+    background-image: conic-gradient(from 210deg at 50% 50%, var(--m2), var(--m4) 14%, var(--m3) 28%, var(--m4) 44%, var(--m2) 56%, var(--m4) 70%, var(--m3) 84%, var(--m2)) !important;
     box-shadow:
         0 30px 60px -20px rgba(0, 0, 0, 0.85),
         0 0 0 1px rgba(0, 0, 0, 0.7),
@@ -443,8 +443,8 @@ body {
     /* Reflection bands: bright streak, falling into shadow, a second hard highlight, deep reflection, soft bounce */
     background:
         /* a flat wash of the mid tone takes the edge off the contrast */
-        linear-gradient(color-mix(in srgb, var(--m3) 28%, transparent), color-mix(in srgb, var(--m3) 28%, transparent)),
-        radial-gradient(90% 55% at 18% 0%, rgba(255, 255, 255, 0.2), transparent 60%),
+        linear-gradient(color-mix(in srgb, var(--m3) 62%, transparent), color-mix(in srgb, var(--m3) 62%, transparent)),
+        radial-gradient(90% 55% at 18% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
         linear-gradient(162deg,
             var(--m2) 0%, var(--m1) 10%, var(--m2) 17%, var(--m3) 28%, var(--m4) 40%,
             var(--m3) 47%, var(--m2) 52%, var(--m3) 58%, var(--m4) 70%, color-mix(in srgb, var(--m4) 55%, var(--m5)) 80%,
@@ -471,7 +471,7 @@ body {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.15;
+    opacity: 0.1;
     mix-blend-mode: overlay;
     background-image:
         repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 1px, rgba(0, 0, 0, 0.4) 1px 2px, rgba(255, 255, 255, 0) 2px 3px),

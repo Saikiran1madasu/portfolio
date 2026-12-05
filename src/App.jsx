@@ -16,9 +16,27 @@ const FloatingDock = lazy(() => import('./components/FloatingDock'));
 const PersonalProjectsSection = lazy(() => import('./components/PersonalProjectsSection'));
 const ProjectDetailPage = lazy(() => import('./components/ProjectDetailPage'));
 
-// The preloader stays up until these sections are downloaded too
+// Pictures shown on the home page: the preloader waits until they are downloaded and decoded too
+const homeImages = Object.values(
+    import.meta.glob(['./assets/personalproject/*.webp', './assets/footer_new_bg.webp'], { eager: true, import: 'default', query: '?url' })
+);
+const preloadImages = () =>
+    Promise.all(
+        homeImages.map(
+            (src) =>
+                new Promise((done) => {
+                    const img = new Image();
+                    img.onload = () => (img.decode ? img.decode().then(done, done) : done());
+                    img.onerror = done;
+                    img.src = src;
+                })
+        )
+    );
+
+// The preloader stays up until these sections and the home page pictures are all in
 const preloadSections = () =>
     Promise.all([
+        preloadImages(),
         import('./components/AboutSection2'),
         import('./components/SkillsSection'),
         import('./components/PersonalProjectsSection'),
