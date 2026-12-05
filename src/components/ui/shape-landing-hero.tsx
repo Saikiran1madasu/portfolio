@@ -487,6 +487,7 @@ function HeroGeometric({
     // `spread` scales the oval (small = packed at the centre), `tilt` adds a little extra turn to each frame.
     const orbit = React.useRef({
         phase: 0, drift: 0, spread: 1, tilt: 0, fit: 1, total: 1,
+        table: [] as number[][],
         dims: [] as { w: number; h: number; rz: number }[],
         rel: [] as number[],
         at: null as null | ((f: number) => readonly [number, number]),
@@ -548,20 +549,46 @@ function HeroGeometric({
         return rel.map((r) => start + r);
     }, []);
 
-    const placeFrames = React.useCallback((iterations = 3) => {
+    // Equal-gap spacing for every position round the lap, worked out once per screen size
+    // and looked up while the frames move, so the motion is perfectly smooth.
+    const TABLE_STEPS = 240;
+    const buildTable = React.useCallback(() => {
+        const o = orbit.current;
+        o.rel = [];
+        solveGaps(0, 200);
+        const table: number[][] = [];
+        for (let k = 0; k < TABLE_STEPS; k++) {
+            const start = k / TABLE_STEPS;
+            table.push(solveGaps(start, k === 0 ? 1 : 12).map((v) => v - start));
+        }
+        o.table = table;
+    }, [solveGaps]);
+
+    const placeFrames = React.useCallback(() => {
         const o = orbit.current;
         const at = o.at;
-        if (!at || !cardsRef.current) return;
+        if (!at || !cardsRef.current || !o.table.length) return;
         const anchors = cardsRef.current.querySelectorAll<HTMLElement>(".hero-anchor");
         const n = anchors.length;
         if (!n || o.dims.length !== n) return;
-        const pos = solveGaps(o.phase + o.drift, iterations);
+        const start = o.drift;
+        const u = ((((start % 1) + 1) % 1) * TABLE_STEPS);
+        const k0 = Math.floor(u) % TABLE_STEPS;
+        const k1 = (k0 + 1) % TABLE_STEPS;
+        const t = u - Math.floor(u);
+        const r0 = o.table[k0];
+        const r1 = o.table[k1];
+        // Intro spin: the whole ring turns rigidly about the centre, so every frame moves at an even speed
+        const c = Math.cos(o.phase);
+        const sn = Math.sin(o.phase);
         const grow = 0.35 + 0.65 * Math.min(1, (o.spread - 0.12) / 0.88);
         anchors.forEach((el, i) => {
-            const [x, y] = at(pos[i]);
-            gsap.set(el, { x: x * o.spread, y: y * o.spread, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * grow });
+            const [x0, y0] = at(start + r0[i] + (r1[i] - r0[i]) * t);
+            const x = x0 * o.spread;
+            const y = y0 * o.spread;
+            gsap.set(el, { x: x * c - y * sn, y: x * sn + y * c, rotation: o.tilt * (i % 2 ? 1 : -1), scale: o.fit * grow });
         });
-    }, [solveGaps]);
+    }, []);
 
     // Rebuild the arc-length table when the hero changes size, then put the frames back on it
     React.useLayoutEffect(() => {
@@ -578,8 +605,9 @@ function HeroGeometric({
         const sum = dims.reduce((a, d) => a + Math.hypot(d.w, d.h), 0);
         const fit = Math.min(1.25, (at.total * 0.505) / sum);
         Object.assign(orbit.current, { at, fit, total: at.total, dims, rel: [] });
-        placeFrames(120);
-    }, [w, h, tall, unit, places, placeFrames]);
+        buildTable();
+        placeFrames();
+    }, [w, h, tall, unit, places, placeFrames, buildTable]);
 
     /* ---------------- Intro timeline (runs once, after the cards exist) ---------------- */
     React.useLayoutEffect(() => {
@@ -611,7 +639,7 @@ function HeroGeometric({
             }
             const anchors = gsap.utils.toArray<HTMLElement>(".hero-anchor");
             const tl = gsap.timeline();
-            o.phase = -1.6; o.drift = 0; o.spread = 0.16; o.tilt = -50;
+            o.phase = -Math.PI * 2 * 2.5; o.drift = 0; o.spread = 0.16; o.tilt = -50;
             placeFrames();
             startIdle();
 
@@ -621,7 +649,7 @@ function HeroGeometric({
             // 2. Packed at the centre, the frames spin round together...
             //    ...and keep spinning while the oval opens out to full size, slowing as they land
             // (the extra spin slows down to nothing while the steady glide carries on underneath, so there is no stop)
-            tl.to(o, { phase: 0, duration: 2.6, ease: "power2.out" }, 0);
+            tl.to(o, { phase: 0, duration: 2.8, ease: "power3.out" }, 0);
             tl.to(o, { spread: 1, duration: 1.25, ease: "power3.inOut" }, 0.95);
             tl.to(o, { tilt: 0, duration: 1.4, ease: "power2.out" }, 0.95);
             // Rings open with them, without turning
