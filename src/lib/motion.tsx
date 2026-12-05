@@ -198,7 +198,7 @@ export function CountUp({ value, duration = 2 }: { value: number; duration?: num
         if (!inView || !ref.current) return;
         const o = { v: 0 };
         const el = ref.current;
-        const t = gsap.to(o, { v: value, duration, ease: toEase("easeOut"), onUpdate: () => (el.textContent = String(Math.round(o.v))) });
+        const t = gsap.to(o, { v: value, duration, ease: toEase("easeOut"), onUpdate: () => { el.textContent = String(Math.round(o.v)); } });
         return () => {
             t.kill();
         };
