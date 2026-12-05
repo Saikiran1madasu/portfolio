@@ -76,31 +76,30 @@ export default function ProjectsSection() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-                            className="mx-auto mt-14 max-w-4xl border-t border-white/10 pt-8 text-left"
+                            className="mx-auto mt-14 max-w-4xl rounded-[28px] border border-white/10 bg-white/[0.03] p-6 text-left sm:p-10 md:p-12"
                         >
-                            <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
-                                <div>
-                                    <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/45">Under NDA</span>
-                                    <p className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl md:text-5xl">
-                                        Some of my best
-                                        <br />
-                                        work is <em className="font-bold text-neon">private.</em>
-                                    </p>
-                                    <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60 md:text-base">
-                                        My company projects are live products, kept under NDA. Ask me for the story behind them in an interview.
-                                    </p>
-                                </div>
+                            <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/45">Under NDA</span>
+                            {/* Heading with the round "Let's talk" button beside it, on every screen size */}
+                            <div className="mt-3 flex items-center justify-between gap-5 sm:gap-8">
+                                <p className="text-[1.65rem] font-bold leading-[1.1] tracking-tight text-white sm:text-4xl md:text-5xl">
+                                    Some of my best
+                                    <br />
+                                    work is <em className="font-bold text-neon">private.</em>
+                                </p>
                                 <a
                                     href="mailto:saikiran123.madasu@gmail.com"
                                     aria-label="Let's talk about my company work"
-                                    className="group flex shrink-0 flex-col items-center gap-3 self-start sm:self-center"
+                                    className="group flex shrink-0 flex-col items-center gap-2 sm:gap-3"
                                 >
-                                    <span className="grid size-20 place-items-center rounded-full bg-neon text-black shadow-[0_0_30px_rgba(200,255,61,0.25)] transition-transform duration-300 group-hover:scale-105 md:size-24">
-                                        <ArrowUpRight className="size-8 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:size-9" strokeWidth={2.2} />
+                                    <span className="grid size-14 place-items-center rounded-full bg-neon text-black shadow-[0_0_30px_rgba(200,255,61,0.25)] transition-transform duration-300 group-hover:scale-105 sm:size-20 md:size-24">
+                                        <ArrowUpRight className="size-6 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-8 md:size-9" strokeWidth={2.2} />
                                     </span>
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-neon">Let&apos;s talk</span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-neon sm:text-[11px]">Let&apos;s talk</span>
                                 </a>
                             </div>
+                            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/60 md:text-base">
+                                My company projects are live products, kept under NDA. Ask me for the story behind them in an interview.
+                            </p>
                         </motion.div>
                     </div>
                 </div>
