@@ -58,8 +58,8 @@ const certifications = [
 export default function CertificationsSection() {
     // Helper to assign classNames for the stacking effect
     const cardClasses = [
-        "[grid-area:stack] hover:-translate-y-10 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
-        "[grid-area:stack] translate-x-6 translate-y-6 md:translate-x-12 md:translate-y-10 hover:-translate-y-1 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+        "[grid-area:stack] hover:-translate-y-10 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration:700 hover:grayscale-0 before:left-0 before:top-0",
+        "[grid-area:stack] translate-x-6 translate-y-6 md:translate-x-12 md:translate-y-10 hover:-translate-y-1 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration:700 hover:grayscale-0 before:left-0 before:top-0",
         "[grid-area:stack] translate-x-12 translate-y-12 md:translate-x-24 md:translate-y-20 hover:translate-y-10"
     ];
 
@@ -88,10 +88,10 @@ export default function CertificationsSection() {
             </div>
 
             <div className="max-w-7xl mx-auto px-4 md:px-6 w-full relative z-10 flex flex-col lg:flex-row items-center justify-center gap-32 lg:gap-32">
-                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center">
+                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center -translate-x-6 md:-translate-x-12 lg:translate-x-0">
                     <DisplayCards cards={group1} />
                 </div>
-                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center">
+                <div className="w-full max-w-[340px] md:max-w-[400px] flex justify-center -translate-x-6 md:-translate-x-12 lg:translate-x-0">
                     <DisplayCards cards={group2} />
                 </div>
             </div>

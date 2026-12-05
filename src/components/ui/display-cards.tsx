@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Sparkles } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 
 export interface DisplayCardProps {
     className?: string;
@@ -14,62 +14,38 @@ export interface DisplayCardProps {
     titleClassName?: string;
 }
 
-// A deck of certificate cards. The front card is in colour and fully readable; the cards behind
-// it sit straight above, so only their title row shows. Every few seconds the front card moves to
-// the back and the next one slides forward, like flipping through a deck. Hovering or tapping a card
-// brings it to the front and pauses the deck until the pointer leaves.
-const SLOT_Y = [0, 44, 88]; // back, middle, front (px); the front card sits lowest
-const SLOT_Y_SM = [0, 34, 68];
+// Maps card index to the same translate the desktop hover applies
+const activeTranslates = [
+    "!-translate-y-10",  // card 0: same as hover:-translate-y-10
+    "!-translate-y-1",   // card 1: same as hover:-translate-y-1
+    "!translate-y-10",   // card 2: same as hover:translate-y-10
+];
 
 function DisplayCard({
+    className,
     icon = <Sparkles className="size-4 text-blue-300" />,
     title = "Featured",
     description = "Discover amazing content",
     date = "Just now",
     titleClassName = "text-blue-500",
-    slot,
-    count,
-    small,
-    onPick,
-}: DisplayCardProps & { slot: number; count: number; small: boolean; onPick: () => void }) {
-    const front = slot === count - 1;
-    const slots = small ? SLOT_Y_SM : SLOT_Y;
-    // When the front card goes to the back it fades out where it is, jumps to the back while
-    // hidden and fades in there, so it never slides across the other cards.
-    const [shown, setShown] = useState({ slot, hidden: false, jump: false });
-    const prev = useRef(slot);
-    useEffect(() => {
-        const was = prev.current;
-        prev.current = slot;
-        if (was === slot) return;
-        if (was === count - 1 && slot === 0) {
-            setShown({ slot: was, hidden: true, jump: false });
-            const t1 = window.setTimeout(() => setShown({ slot, hidden: true, jump: true }), 260);
-            const t2 = window.setTimeout(() => setShown({ slot, hidden: false, jump: false }), 300);
-            return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
-        }
-        setShown({ slot, hidden: false, jump: false });
-    }, [slot, count]);
-    const y = slots[shown.slot] ?? 0;
+    isActive = false,
+    activeTranslate = "",
+    onTap,
+}: DisplayCardProps & { isActive?: boolean; activeTranslate?: string; onTap?: () => void }) {
     return (
         <div
-            onPointerMove={front ? undefined : onPick}
-            onClick={onPick}
-            style={{
-                transform: `translateY(${y}px) skewY(-8deg)`,
-                zIndex: 10 + shown.slot,
-                opacity: shown.hidden ? 0 : 1,
-                transition: shown.jump ? "none" : undefined,
-            }}
+            onClick={onTap}
             className={cn(
-                "[grid-area:stack] relative flex h-36 w-[18rem] md:w-[22rem] select-none flex-col justify-between rounded-xl border-2 px-4 py-3 cursor-pointer",
-                "transition-[transform,filter,background-color,border-color,opacity] duration-500 ease-out [&>*]:flex [&>*]:items-center [&>*]:gap-2",
-                front ? "border-white/25 bg-[#151518]" : "border-white/10 bg-[#0f0f11] grayscale brightness-75"
+                "relative flex h-36 w-[18rem] md:w-[22rem] -skew-y-[8deg] select-none flex-col justify-between rounded-xl border-2 bg-muted/70 backdrop-blur-sm px-4 py-3 transition-all duration-700 after:absolute after:-right-1 after:top-[-5%] after:h-[110%] after:w-[20rem] after:bg-gradient-to-l after:from-background after:to-transparent after:content-[''] hover:border-white/20 hover:bg-muted [&>*]:flex [&>*]:items-center [&>*]:gap-2 cursor-pointer",
+                isActive && `border-white/20 bg-muted before:!opacity-0 !grayscale-0 ${activeTranslate}`,
+                className
             )}
         >
             <div>
-                <span className="relative inline-block rounded-full bg-blue-800 p-1">{icon}</span>
-                <p className={cn("text-lg font-medium leading-snug", titleClassName)}>{title}</p>
+                <span className="relative inline-block rounded-full bg-blue-800 p-1">
+                    {icon}
+                </span>
+                <p className={cn("text-lg font-medium", titleClassName)}>{title}</p>
             </div>
             <p className="whitespace-nowrap text-lg">{description}</p>
             <p className="text-muted-foreground">{date}</p>
@@ -81,42 +57,60 @@ interface DisplayCardsProps {
     cards?: DisplayCardProps[];
 }
 
-export default function DisplayCards({ cards = [] }: DisplayCardsProps) {
-    const n = cards.length;
-    // `front` is the index of the card currently at the front of the deck
-    const [front, setFront] = useState(n - 1);
-    const [paused, setPaused] = useState(false);
-    const [small, setSmall] = useState(false);
-    const reduce = useRef(false);
+export default function DisplayCards({ cards }: DisplayCardsProps) {
+    const defaultCards = [
+        {
+            className: "[grid-area:stack] hover:-translate-y-10 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration:700 hover:grayscale-0 before:left-0 before:top-0",
+        },
+        {
+            className: "[grid-area:stack] translate-x-16 translate-y-10 hover:-translate-y-1 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration:700 hover:grayscale-0 before:left-0 before:top-0",
+        },
+        {
+            className: "[grid-area:stack] translate-x-32 translate-y-20 hover:translate-y-10",
+        },
+    ];
 
+    const displayCards = cards || defaultCards;
+    const [activeIndex, setActiveIndex] = useState(-1);
+    const [isPaused, setIsPaused] = useState(false);
+
+    // Auto cycle cards one by one, infinitely
     useEffect(() => {
-        reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const mq = window.matchMedia("(max-width: 767px)");
-        const on = () => setSmall(mq.matches);
-        on();
-        mq.addEventListener("change", on);
-        return () => mq.removeEventListener("change", on);
+        if (isPaused) return;
+
+        const interval = setInterval(() => {
+            setActiveIndex((prev) => {
+                const next = prev + 1;
+                return next >= displayCards.length ? 0 : next;
+            });
+        }, 2500);
+
+        return () => clearInterval(interval);
+    }, [displayCards.length, isPaused]);
+
+    // Handle manual tap/click
+    const handleTap = useCallback((index: number) => {
+        setActiveIndex((prev) => (prev === index ? -1 : index));
+        setIsPaused(true);
+        // Resume auto-cycle after 4 seconds
+        setTimeout(() => setIsPaused(false), 4000);
     }, []);
-
-    useEffect(() => {
-        if (paused || n < 2 || reduce.current) return;
-        const id = window.setInterval(() => setFront((f) => (f - 1 + n) % n), 2800);
-        return () => window.clearInterval(id);
-    }, [paused, n]);
 
     return (
         <div
-            className="grid [grid-template-areas:'stack'] place-items-center pb-[88px]"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
+            className="grid [grid-template-areas:'stack'] place-items-center opacity-100 animate-in fade-in-0 duration-700"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
         >
-            {cards.map((card, index) => {
-                // Slot n-1 is the front; the card after the front one is at the back, and so on
-                const slot = (n - 1 + index - front + n * 2) % n;
-                const { className: _ignored, ...rest } = card;
-                void _ignored;
-                return <DisplayCard key={index} {...rest} slot={slot} count={n} small={small} onPick={() => setFront(index)} />;
-            })}
+            {displayCards.map((cardProps, index) => (
+                <DisplayCard
+                    key={index}
+                    {...cardProps}
+                    isActive={activeIndex === index}
+                    activeTranslate={activeTranslates[index] || ""}
+                    onTap={() => handleTap(index)}
+                />
+            ))}
         </div>
     );
 }
