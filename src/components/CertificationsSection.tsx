@@ -76,7 +76,7 @@ export default function CertificationsSection() {
 
     return (
         <section
-            className="bg-[#0a0a0a] pt-16 md:pt-20 relative overflow-hidden flex flex-col items-center justify-center"
+            className="bg-black pt-16 md:pt-20 relative overflow-hidden flex flex-col items-center justify-center"
             style={{ paddingBottom: 'calc(var(--spacing) * 30)' }}
         >
 
@@ -96,9 +96,6 @@ export default function CertificationsSection() {
                 </div>
             </div>
 
-            {/* Decorative background blur */}
-            <div className="absolute top-[20%] right-[10%] w-[300px] h-[300px] scale-[1.8] bg-[radial-gradient(closest-side,rgba(28,57,142,0.1)_40%,transparent)] pointer-events-none" />
-            <div className="absolute bottom-[20%] left-[10%] w-[300px] h-[300px] scale-[1.8] bg-[radial-gradient(closest-side,rgba(126,42,12,0.1)_40%,transparent)] pointer-events-none" />
 
         </section>
     );
