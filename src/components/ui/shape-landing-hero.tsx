@@ -343,8 +343,6 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
     const far = Math.hypot(w, h);
     // Offset half a step so no ray runs straight up or down through the centre
     const rays = Array.from({ length: 20 }, (_, i) => ((i + 0.5) / 20) * Math.PI * 2);
-    // A lighter, hotter tint of the arc colour for the travelling spark
-    const mix = (rgb: string) => rgb.split(",").map((v) => Math.round(+v + (255 - +v) * 0.55)).join(",");
     // The neon arcs. Each one keeps travelling round its oval (lime one way, blue the other),
     // its length breathes and its glow pulses, so the lines are always visibly alive.
     const ARCS = [
@@ -376,8 +374,6 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
                 <path className="hero-arc hero-arc-glow" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 5} opacity={0.45} filter="url(#hero-glow-lg)" />
                 <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 2.2} opacity={0.8} filter="url(#hero-glow-sm)" />
                 <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width} />
-                {/* A bright light that sweeps along the arc, again and again */}
-                <path className="hero-arc-pulse" pathLength={1} d={d} stroke={`rgb(${mix(rgb)})`} strokeWidth={width * 2} strokeDasharray="0.22 1.22" strokeDashoffset={0.22} opacity={0} />
             </g>
         );
     };
@@ -722,18 +718,6 @@ function HeroGeometric({
             };
             gsap.ticker.add(idle);
         };
-        // A bright light keeps sweeping along each neon arc, one after another (light: no blur on it)
-        const startSpark = () => {
-            const sparks = gsap.utils.toArray<SVGPathElement>(".hero-arc-pulse");
-            const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.3 });
-            sparks.forEach((el, i) => {
-                loop.fromTo(el, { strokeDashoffset: 0.22, opacity: 0 }, { strokeDashoffset: -1, duration: 2.2, ease: "power1.inOut" }, i * 0.55);
-                loop.to(el, { opacity: 1, duration: 0.35, ease: "power1.out" }, i * 0.55);
-                loop.to(el, { opacity: 0, duration: 0.5, ease: "power1.in" }, i * 0.55 + 1.7);
-            });
-            sparkLoop.current = loop;
-            if (!heroOnScreen.current) loop.pause();
-        };
         const ctx = gsap.context(() => {
             const arcs = gsap.utils.toArray<SVGPathElement>(".hero-arc");
             const reveal = gsap.utils.toArray<HTMLElement>(".hero-reveal");
@@ -741,7 +725,6 @@ function HeroGeometric({
                 o.phase = 0; o.spread = 1; o.tilt = 0;
                 placeFrames();
                 gsap.set(arcs, { strokeDashoffset: 0 });
-                startSpark();
                 gsap.fromTo(reveal, { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05 });
                 gsap.fromTo(".hero-scroll", { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.3 });
                 return;
@@ -766,7 +749,6 @@ function HeroGeometric({
             // 3. Only after the frames have landed: arcs draw, then the text and the scroll button
             tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power3.out" }, 2.1);
             // 4. Once drawn, a spark keeps running along each neon arc, one after another (light: no blur on the spark)
-            tl.add(startSpark, 3.0);
             // The dark pool behind the text comes in with the text, so it never hides the frames spinning in the middle
             tl.fromTo(".hero-pool", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" }, 1.9);
             tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 2.35);
