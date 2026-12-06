@@ -336,7 +336,6 @@ function arcPath(cx: number, cy: number, rx: number, ry: number, from: number, t
 }
 
 function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
-    if (!w) return null;
     const cx = w / 2;
     const cy = h / 2;
     const rx = tall ? w * 0.44 / 0.86 : w * 0.47;
@@ -346,15 +345,27 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
     const rays = Array.from({ length: 20 }, (_, i) => ((i + 0.5) / 20) * Math.PI * 2);
     // A lighter, hotter tint of the arc colour for the travelling spark
     const mix = (rgb: string) => rgb.split(",").map((v) => Math.round(+v + (255 - +v) * 0.55)).join(",");
+    // The neon arcs. Each one keeps travelling round its oval (lime one way, blue the other),
+    // its length breathes and its glow pulses, so the lines are always visibly alive.
+    const ARCS = [
+        { arx: rx * 1.0, ary: ry * 1.12, from: 205, to: 252, rgb: "200,255,61", width: 2.2, key: "l1", speed: 9 },
+        { arx: rx * 1.02, ary: ry * 1.0, from: 38, to: 78, rgb: "200,255,61", width: 2.2, key: "l2", speed: 9 },
+        { arx: rx * 0.9, ary: ry * 0.88, from: 262, to: 300, rgb: "124,196,255", width: 1, key: "b1", speed: -6 },
+        { arx: rx * 0.9, ary: ry * 0.88, from: 330, to: 375, rgb: "124,196,255", width: 1, key: "b2", speed: -6 },
+        { arx: rx * 0.9, ary: ry * 0.88, from: 100, to: 150, rgb: "124,196,255", width: 1, key: "b3", speed: -6 },
+    ];
+    const ends = (a: (typeof ARCS)[number], from: number, to: number) => {
+        const pt = (deg: number) => [cx + a.arx * Math.cos((deg * Math.PI) / 180), cy + a.ary * Math.sin((deg * Math.PI) / 180)];
+        return [...pt(from), ...pt(to)];
+    };
     // Each arc fades in from one end and out at the other, like the reference
-    const neon = (arx: number, ary: number, from: number, to: number, rgb: string, width: number, key: string) => {
-        const pt = (deg: number) => [cx + arx * Math.cos((deg * Math.PI) / 180), cy + ary * Math.sin((deg * Math.PI) / 180)];
-        const [x1, y1] = pt(from);
-        const [x2, y2] = pt(to);
+    const neon = (a: (typeof ARCS)[number]) => {
+        const { arx, ary, from, to, rgb, width, key } = a;
+        const [x1, y1, x2, y2] = ends(a, from, to);
         const d = arcPath(cx, cy, arx, ary, from, to);
         const g = `arc-${key}`;
         return (
-            <g key={key}>
+            <g key={key} data-arc={key}>
                 <defs>
                     <linearGradient id={g} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
                         <stop offset="0" stopColor={`rgb(${rgb})`} stopOpacity="0" />
@@ -362,16 +373,60 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
                         <stop offset="1" stopColor={`rgb(${rgb})`} stopOpacity="0.05" />
                     </linearGradient>
                 </defs>
-                <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 5} opacity={0.45} filter="url(#hero-glow-lg)" />
+                <path className="hero-arc hero-arc-glow" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 5} opacity={0.45} filter="url(#hero-glow-lg)" />
                 <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width * 2.2} opacity={0.8} filter="url(#hero-glow-sm)" />
                 <path className="hero-arc" pathLength={1} d={d} stroke={`url(#${g})`} strokeWidth={width} />
-                {/* A bright spark that runs along the arc, again and again */}
-                <path className="hero-arc-pulse" pathLength={1} d={d} stroke={`rgb(${mix(rgb)})`} strokeWidth={width * 1.6} strokeDasharray="0.14 1.14" strokeDashoffset={0.14} opacity={0} />
+                {/* A bright light that sweeps along the arc, again and again */}
+                <path className="hero-arc-pulse" pathLength={1} d={d} stroke={`rgb(${mix(rgb)})`} strokeWidth={width * 2} strokeDasharray="0.22 1.22" strokeDashoffset={0.22} opacity={0} />
             </g>
         );
     };
+    const svgRef = React.useRef<SVGSVGElement>(null);
+    React.useEffect(() => {
+        const svg = svgRef.current;
+        if (!svg || !w) return;
+        const items = ARCS.map((a, i) => ({
+            a,
+            i,
+            paths: Array.from(svg.querySelectorAll<SVGPathElement>(`[data-arc="${a.key}"] path`)),
+            glow: svg.querySelector<SVGPathElement>(`[data-arc="${a.key}"] .hero-arc-glow`),
+            grad: svg.querySelector<SVGLinearGradientElement>(`#arc-${a.key}`),
+        }));
+        // Draw only while the hero is on screen, so scrolling the rest of the page costs nothing
+        let on = true;
+        const io = new IntersectionObserver((e) => { on = e[e.length - 1].isIntersecting; });
+        io.observe(svg);
+        const t0 = performance.now();
+        const tick = () => {
+            if (!on) return;
+            const t = (performance.now() - t0) / 1000;
+            for (const { a, i, paths, glow, grad } of items) {
+                const mid = (a.from + a.to) / 2 + a.speed * t;
+                const half = ((a.to - a.from) / 2) * (1 + 0.22 * Math.sin(t * 0.9 + i * 1.3));
+                const from = mid - half;
+                const to = mid + half;
+                const d = arcPath(cx, cy, a.arx, a.ary, from, to);
+                for (const p of paths) p.setAttribute("d", d);
+                if (grad) {
+                    const [x1, y1, x2, y2] = ends(a, from, to);
+                    grad.setAttribute("x1", x1.toFixed(1));
+                    grad.setAttribute("y1", y1.toFixed(1));
+                    grad.setAttribute("x2", x2.toFixed(1));
+                    grad.setAttribute("y2", y2.toFixed(1));
+                }
+                if (glow) glow.setAttribute("opacity", (0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.2 + i * 1.1))).toFixed(3));
+            }
+        };
+        gsap.ticker.add(tick);
+        return () => {
+            gsap.ticker.remove(tick);
+            io.disconnect();
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [w, h, tall]);
+    if (!w) return null;
     return (
-        <svg className="absolute inset-0 h-full w-full pointer-events-none" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+        <svg ref={svgRef} className="absolute inset-0 h-full w-full pointer-events-none" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
             <defs>
                 <filter id="hero-glow-lg" x="-30%" y="-30%" width="160%" height="160%">
                     <feGaussianBlur stdDeviation="10" />
@@ -408,11 +463,7 @@ function Backdrop({ w, h, tall }: { w: number; h: number; tall: boolean }) {
 
             {/* Neon arcs: bright lime outside, thin blue inside */}
             <g fill="none" strokeLinecap="round">
-                {neon(rx * 1.0, ry * 1.12, 205, 252, "200,255,61", 2.2, "l1")}
-                {neon(rx * 1.02, ry * 1.0, 38, 78, "200,255,61", 2.2, "l2")}
-                {neon(rx * 0.9, ry * 0.88, 262, 300, "124,196,255", 1, "b1")}
-                {neon(rx * 0.9, ry * 0.88, 330, 375, "124,196,255", 1, "b2")}
-                {neon(rx * 0.9, ry * 0.88, 100, 150, "124,196,255", 1, "b3")}
+                {ARCS.map(neon)}
                 <path d={arcPath(cx, cy, rx * 0.8, ry * 0.76, 160, 200)} stroke="rgba(200,255,61,0.55)" strokeDasharray="3 6" />
                 <path d={arcPath(cx, cy, rx * 0.8, ry * 0.76, 340, 380)} stroke="rgba(124,196,255,0.55)" strokeDasharray="3 6" />
             </g>
@@ -671,6 +722,18 @@ function HeroGeometric({
             };
             gsap.ticker.add(idle);
         };
+        // A bright light keeps sweeping along each neon arc, one after another (light: no blur on it)
+        const startSpark = () => {
+            const sparks = gsap.utils.toArray<SVGPathElement>(".hero-arc-pulse");
+            const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.3 });
+            sparks.forEach((el, i) => {
+                loop.fromTo(el, { strokeDashoffset: 0.22, opacity: 0 }, { strokeDashoffset: -1, duration: 2.2, ease: "power1.inOut" }, i * 0.55);
+                loop.to(el, { opacity: 1, duration: 0.35, ease: "power1.out" }, i * 0.55);
+                loop.to(el, { opacity: 0, duration: 0.5, ease: "power1.in" }, i * 0.55 + 1.7);
+            });
+            sparkLoop.current = loop;
+            if (!heroOnScreen.current) loop.pause();
+        };
         const ctx = gsap.context(() => {
             const arcs = gsap.utils.toArray<SVGPathElement>(".hero-arc");
             const reveal = gsap.utils.toArray<HTMLElement>(".hero-reveal");
@@ -678,6 +741,7 @@ function HeroGeometric({
                 o.phase = 0; o.spread = 1; o.tilt = 0;
                 placeFrames();
                 gsap.set(arcs, { strokeDashoffset: 0 });
+                startSpark();
                 gsap.fromTo(reveal, { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05 });
                 gsap.fromTo(".hero-scroll", { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.3 });
                 return;
@@ -702,17 +766,7 @@ function HeroGeometric({
             // 3. Only after the frames have landed: arcs draw, then the text and the scroll button
             tl.fromTo(arcs, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "power3.out" }, 2.1);
             // 4. Once drawn, a spark keeps running along each neon arc, one after another (light: no blur on the spark)
-            tl.add(() => {
-                const sparks = gsap.utils.toArray<SVGPathElement>(".hero-arc-pulse");
-                const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.6 });
-                sparks.forEach((el, i) => {
-                    loop.fromTo(el, { strokeDashoffset: 0.14, opacity: 0 }, { strokeDashoffset: -1, duration: 2.2, ease: "power1.inOut" }, i * 0.7);
-                    loop.to(el, { opacity: 0.9, duration: 0.4, ease: "power1.out" }, i * 0.7);
-                    loop.to(el, { opacity: 0, duration: 0.5, ease: "power1.in" }, i * 0.7 + 1.7);
-                });
-                sparkLoop.current = loop;
-                if (!heroOnScreen.current) loop.pause();
-            }, 3.0);
+            tl.add(startSpark, 3.0);
             // The dark pool behind the text comes in with the text, so it never hides the frames spinning in the middle
             tl.fromTo(".hero-pool", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" }, 1.9);
             tl.fromTo(reveal, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.12 }, 2.35);
